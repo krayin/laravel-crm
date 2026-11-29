@@ -28,15 +28,17 @@ class Campaign
      */
     public function process(): void
     {
+        /**
+         * A campaign is sent on the date of its event only. The campaign's event is nullable and is
+         * set to null when the event is deleted, so a campaign without one must not match: it would
+         * otherwise go to every person, every day.
+         */
         $campaigns = $this->campaignRepository->getModel()
-            ->leftJoin('marketing_events', 'marketing_campaigns.marketing_event_id', 'marketing_events.id')
+            ->join('marketing_events', 'marketing_campaigns.marketing_event_id', 'marketing_events.id')
             ->leftJoin('email_templates', 'marketing_campaigns.marketing_template_id', 'email_templates.id')
             ->select('marketing_campaigns.*')
             ->where('marketing_campaigns.status', 1)
-            ->where(function ($query) {
-                $query->where('marketing_events.date', Carbon::now()->format('Y-m-d'))
-                    ->orWhereNull('marketing_events.date');
-            })
+            ->where('marketing_events.date', Carbon::now()->format('Y-m-d'))
             ->get();
 
         collect($campaigns)->each(function ($campaign) {
