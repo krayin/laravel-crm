@@ -171,7 +171,10 @@ class PersonRepository extends Repository
             $data['emails'][0]['value'] ?? null,
         ]);
 
-        $data['unique_id'] = implode('|', $uniqueIdParts);
+        // A unique index allows many NULLs but only one empty string. Persons
+        // created by an API or integration may have no identifying value at
+        // all; leave them undeduplicated rather than colliding on ''.
+        $data['unique_id'] = $uniqueIdParts ? implode('|', $uniqueIdParts) : null;
 
         if (isset($data['contact_numbers'])) {
             $data['contact_numbers'] = collect($data['contact_numbers'])
@@ -180,7 +183,7 @@ class PersonRepository extends Repository
                 ->toArray();
 
             if (! empty($data['contact_numbers'])) {
-                $data['unique_id'] .= '|'.$data['contact_numbers'][0]['value'];
+                $data['unique_id'] = ($data['unique_id'] ?? '').'|'.$data['contact_numbers'][0]['value'];
             }
         }
 
