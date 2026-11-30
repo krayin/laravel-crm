@@ -10,6 +10,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 * [fixed] Fixed importing persons failing with `Trying to access array offset on null` when a row has no contact number.
 
+* [fixed] Fixed the inbound parse webhook and web form CSRF exemptions ignoring an `APP_ADMIN_PATH` set in `.env` or a cached config.
+
 ## **v2.2.8 (5th of Nov 2026)**
 
 * [security] Fixed Sercurity issue.
