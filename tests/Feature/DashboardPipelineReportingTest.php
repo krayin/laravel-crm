@@ -5,6 +5,29 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Webkul\Admin\Helpers\Reporting\Lead;
 use Webkul\Lead\Repositories\LeadRepository;
+use Webkul\User\Models\Role;
+use Webkul\User\Models\User;
+
+/**
+ * A viewer whose data scope covers every record, as the dashboard reports are scoped by reader.
+ */
+function statsPipelineGlobalReader(): User
+{
+    $role = Role::create([
+        'name' => 'pipeline-report-'.bin2hex(random_bytes(4)),
+        'description' => 'test',
+        'permission_type' => 'all',
+    ]);
+
+    return User::create([
+        'name' => 'Pipeline Report Reader',
+        'email' => 'pipeline-'.bin2hex(random_bytes(4)).'@example.invalid',
+        'password' => bcrypt('password'),
+        'status' => 1,
+        'view_permission' => 'global',
+        'role_id' => $role->id,
+    ]);
+}
 
 it('only reports open stages from the selected pipeline and date range', function () {
     config(['database.connections.reporting_test' => [
@@ -69,6 +92,13 @@ it('only reports open stages from the selected pipeline and date range', functio
         ] as $property => $value) {
             $reflection->getProperty($property)->setValue($reporting, $value);
         }
+
+        /**
+         * The report is held to the reader's data scope, which is resolved from the authenticated
+         * admin. This test isolates the pipeline filter on a stand-alone query, so it runs as a
+         * reader whose scope covers every record (`global`).
+         */
+        test()->actingAs(statsPipelineGlobalReader(), 'user');
 
         $results = $reporting->getOpenLeadsByStates();
 
