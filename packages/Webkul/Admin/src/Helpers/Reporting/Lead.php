@@ -422,6 +422,12 @@ class Lead extends AbstractReporting
 
             $intervals[] = $interval;
 
+            /**
+             * Step to the start of the next month or year rather than adding one to the current
+             * date. Otherwise a range that starts later in its month (or year) than it ends never
+             * reaches the last one, and a start on the 31st overflows past the shorter months, so
+             * their leads drop out of the chart.
+             */
             switch ($period) {
                 case 'day':
                     $current->addDay();
@@ -432,11 +438,11 @@ class Lead extends AbstractReporting
 
                     break;
                 case 'month':
-                    $current->addMonth();
+                    $current->startOfMonth()->addMonth();
 
                     break;
                 case 'year':
-                    $current->addYear();
+                    $current->startOfYear()->addYear();
 
                     break;
             }
