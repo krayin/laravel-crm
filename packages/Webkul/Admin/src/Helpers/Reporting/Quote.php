@@ -37,8 +37,9 @@ class Quote extends AbstractReporting
      */
     public function getTotalQuotes($startDate, $endDate): int
     {
-        return $this->quoteRepository
-            ->resetModel()
+        return $this->scopeToAuthorizedUsers(
+            $this->quoteRepository->resetModel(), 'quotes.user_id'
+        )
             ->whereBetween('created_at', [$startDate, $endDate])
             ->count();
     }

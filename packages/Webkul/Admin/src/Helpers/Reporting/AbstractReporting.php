@@ -3,6 +3,7 @@
 namespace Webkul\Admin\Helpers\Reporting;
 
 use Carbon\CarbonPeriod;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -177,6 +178,28 @@ abstract class AbstractReporting
     public function getLastEndDate(): Carbon
     {
         return $this->lastEndDate;
+    }
+
+    /**
+     * Limit a reporting query to the records inside the current user's data scope.
+     *
+     * The dashboard is reachable with the dashboard permission alone, so a report that is not
+     * scoped here describes records the same user is refused in the listings: the scope has to be
+     * applied by the report rather than by the caller.
+     *
+     * @param  Builder|\Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $column  the `user_id` column holding the record's owner
+     * @return Builder|\Illuminate\Database\Eloquent\Builder
+     */
+    protected function scopeToAuthorizedUsers($query, string $column = 'user_id')
+    {
+        $userIds = bouncer()->getAuthorizedUserIds();
+
+        if ($userIds === null) {
+            return $query;
+        }
+
+        return $query->whereIn($column, $userIds);
     }
 
     /**
