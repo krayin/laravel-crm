@@ -10,6 +10,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 * [fixed] Fixed importing persons failing with `Trying to access array offset on null` when a row has no contact number.
 
+* [fixed] Fixed the dashboard leads over time charts leaving out the last month or year of the selected date range, and skipping a month when the range starts on the 31st.
+
 ## **v2.2.8 (5th of Nov 2026)**
 
 * [security] Fixed Sercurity issue.
