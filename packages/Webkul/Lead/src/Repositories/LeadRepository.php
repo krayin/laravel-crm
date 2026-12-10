@@ -195,7 +195,22 @@ class LeadRepository extends Repository
             $stage = $this->stageRepository->find($data['lead_pipeline_stage_id']);
 
             if (in_array($stage->code, ['won', 'lost'])) {
-                $data['closed_at'] = $data['closed_at'] ?? Carbon::now();
+                /**
+                 * The edit form posts the lead's current stage with every save, so a lead that is
+                 * already closed in this stage keeps its close date unless a new one is given.
+                 */
+                if (empty($data['closed_at'])) {
+                    $currentLead = $this->find($id);
+
+                    $isAlreadyClosedInStage = $currentLead?->closed_at
+                        && (int) $currentLead->lead_pipeline_stage_id === (int) $stage->id;
+
+                    if ($isAlreadyClosedInStage) {
+                        unset($data['closed_at']);
+                    } else {
+                        $data['closed_at'] = Carbon::now();
+                    }
+                }
             } else {
                 $data['closed_at'] = null;
             }
