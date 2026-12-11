@@ -21,13 +21,14 @@ Kilo Code, etc.).
 ## Skills
 
 Workspace skills live in `.github/skills/` (canonical source) and are symlinked
-into every agent runtime (`.ai`, `.claude`, `.codex`, `.cursor`, `.kilocode`).
+into the agent runtimes `.ai`, `.claude` and `.codex`.
 See [.github/skills/README.md](.github/skills/README.md) for the standard.
 
 | Skill | Use when |
 |-------|----------|
 | `crm-package-development` | Creating a new CRM package/module or extending CRM functionality without touching core. |
 | `pest-testing` | Writing or debugging unit/feature tests with Pest. |
+| `krayin-authorization` | Working on ACL permissions, roles, Bouncer middleware, view permissions/data scoping, or authorization security tests. |
 
 Read the relevant `SKILL.md` before starting work in its domain. Do not restate
 skill content here — keep details in the skills.
