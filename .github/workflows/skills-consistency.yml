@@ -12,6 +12,7 @@ on:
       - '.codex/**'
       - '.cursor/**'
       - '.kilocode/**'
+      - 'AGENTS.md'
       - 'bin/validate-skills.sh'
       - '.github/workflows/skills-consistency.yml'
   push:
@@ -26,6 +27,7 @@ on:
       - '.codex/**'
       - '.cursor/**'
       - '.kilocode/**'
+      - 'AGENTS.md'
       - 'bin/validate-skills.sh'
       - '.github/workflows/skills-consistency.yml'
 

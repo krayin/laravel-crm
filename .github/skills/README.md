@@ -18,8 +18,6 @@ auto-discovers the same skills:
 | `.ai/skills` | Generic / `.ai` convention |
 | `.claude/skills` | Claude Code |
 | `.codex/skills` | OpenAI Codex |
-| `.cursor/skills` | Cursor |
-| `.kilocode/skills` | Kilo Code |
 
 > Symlinks are committed to git (mode `120000`). On a Windows checkout without
 > symlink support they may materialize as plain files — clone with symlink

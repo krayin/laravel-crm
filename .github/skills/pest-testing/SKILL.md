@@ -72,7 +72,7 @@ php artisan test --testsuite="Unit"
 ### Run a Specific Test File
 
 ```bash
-php artisan test --compact tests/Feature/ExampleTest.php
+php artisan test --compact tests/Feature/AuthenticationTest.php
 ```
 
 ### Run with Filter

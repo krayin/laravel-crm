@@ -33,8 +33,6 @@ done <<'LINKS'
 .ai/skills|../.github/skills
 .claude/skills|../.github/skills
 .codex/skills|../.github/skills
-.cursor/skills|../.github/skills
-.kilocode/skills|../.github/skills
 LINKS
 
 echo "[skills] checking for SKILL.md outside canonical source"
@@ -72,5 +70,14 @@ while IFS= read -r skill_file; do
         exit 1
     fi
 done < <(find "$canonical_dir" -mindepth 2 -maxdepth 2 -type f -name SKILL.md | sort)
+
+echo "[skills] checking every skill is listed in AGENTS.md"
+while IFS= read -r skill_dir; do
+    skill_name=$(basename "$skill_dir")
+    if ! grep -qF "| \`$skill_name\` |" AGENTS.md; then
+        echo "ERROR: skill '$skill_name' is missing from the skills table in AGENTS.md"
+        exit 1
+    fi
+done < <(find "$canonical_dir" -mindepth 2 -maxdepth 2 -type f -name SKILL.md -exec dirname {} \; | sort)
 
 echo "[skills] validation passed ($skill_count skills)"
