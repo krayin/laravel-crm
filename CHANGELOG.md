@@ -4,6 +4,12 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## **v2.2.9 (Upcoming)**
 
+* #2798[fixed] Fixed the dashboard open leads by stages chart including leads from other pipelines when a pipeline is selected.
+
+* #2771[fixed] Fixed the city missing from the billing and shipping addresses on quote PDFs.
+
+* [fixed] Fixed importing persons failing with `Trying to access array offset on null` when a row has no contact number.
+
 * #2669[fixed] Fixed IMAP mail not being imported from the inbox when the inbox has subfolders.
 
 ## **v2.2.8 (5th of Nov 2026)**
