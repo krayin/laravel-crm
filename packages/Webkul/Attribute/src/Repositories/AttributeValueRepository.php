@@ -148,7 +148,7 @@ class AttributeValueRepository extends Repository
             $query->where($this->model::$attributeTypeFields[$attribute->type], $value);
         }
 
-        return $query->get()->count() ? false : true;
+        return $query->doesntExist();
     }
 
     /**
