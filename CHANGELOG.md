@@ -10,6 +10,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 * [fixed] Fixed importing persons failing with `Trying to access array offset on null` when a row has no contact number.
 
+* [feature] Restyled the admin panel after Apple's Human Interface Guidelines: system colors and grays, the system font, softer corners and shadows, filled/tinted/plain buttons, accent focus rings, a translucent header, and support for reduced motion and reduced transparency.
+
 ## **v2.2.8 (5th of Nov 2026)**
 
 * [security] Fixed Sercurity issue.

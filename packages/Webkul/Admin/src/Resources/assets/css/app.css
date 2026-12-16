@@ -428,8 +428,8 @@
         z-index: 1;
         border-radius: 0 0 0 25px;
         transform: translateY(-50%) rotate(45deg);
-        border-right: 4px solid #f3f4f6;
-        border-top: 4px solid #f3f4f6;
+        border-right: 4px solid #F2F2F7;
+        border-top: 4px solid #F2F2F7;
     }
 
     .dark .stage::after {
@@ -442,8 +442,8 @@
         z-index: 1;
         border-radius: 0 0 0 25px;
         transform: translateY(-50%) rotate(45deg);
-        border-right: 4px solid #030712;
-        border-top: 4px solid #030712;
+        border-right: 4px solid #0B0B0C;
+        border-top: 4px solid #0B0B0C;
     }
 
     [dir="rtl"] .stage::before {
@@ -456,8 +456,8 @@
         z-index: 1;
         border-radius: 0 0 0 25px;
         transform: translateY(-50%) rotate(225deg);
-        border-right: 4px solid #f3f4f6;
-        border-top: 4px solid #f3f4f6;
+        border-right: 4px solid #F2F2F7;
+        border-top: 4px solid #F2F2F7;
     }
 
     [dir="rtl"] .stage::after {
@@ -466,14 +466,14 @@
 
     .dark\:bg-gray-400:is(.dark *) {
        --tw-bg-opacity: 1 !important;
-        background-color: #1f2937 !important;
-        border: #111827 solid !important;
-        color: #e5e7eb !important;
+        background-color: #2C2C2E !important;
+        border: #1C1C1E solid !important;
+        color: #E5E5EA !important;
     }
 
     .dark\:bg-gray-800:is(.dark *) {
         --tw-bg-opacity: 1;
-        background-color: rgb(16 24 39);
+        background-color: #2C2C2E;
     }
 
     .shimmer {
@@ -504,53 +504,187 @@
     .dark .shimmer {
         background: linear-gradient(
             to right,
-            #1f2937 8%,
-            #1a2232 18%,
-            #1f2937 33%
+            #2C2C2E 8%,
+            #3A3A3C 18%,
+            #2C2C2E 33%
         );
     }
 
+    /*
+     * Buttons follow the HIG styles: filled for the primary action, tinted
+     * for secondary actions and plain for the least prominent ones.
+     */
     .primary-button {
-        @apply bg-brandColor border border-brandColor cursor-pointer flex focus:opacity-[0.9] font-semibold gap-x-1 hover:opacity-[0.9] items-center place-content-center px-3 py-1.5 rounded-md text-gray-50 transition-all;
+        @apply bg-brandColor border border-brandColor cursor-pointer flex font-medium gap-x-1 items-center place-content-center px-3.5 py-1.5 rounded-lg text-white shadow-sm transition-all duration-150 hover:brightness-110 focus:brightness-110 active:scale-[0.98] active:brightness-95;
     }
 
     .secondary-button {
-        @apply flex cursor-pointer place-content-center items-center gap-x-1 whitespace-nowrap rounded-md border-2 border-brandColor bg-white px-3 py-1.5 font-semibold text-brandColor transition-all hover:bg-[#eff6ff61] focus:bg-[#eff6ff61] dark:border-gray-400 dark:bg-gray-800 dark:text-white dark:hover:opacity-80;
+        @apply flex cursor-pointer place-content-center items-center gap-x-1 whitespace-nowrap rounded-lg border border-transparent px-3.5 py-1.5 font-medium text-brandColor transition-all duration-150 active:scale-[0.98] dark:text-white;
+        background-color: color-mix(in srgb, var(--brand-color) 12%, transparent);
+    }
+
+    .secondary-button:hover,
+    .secondary-button:focus {
+        background-color: color-mix(in srgb, var(--brand-color) 18%, transparent);
+    }
+
+    .dark .secondary-button {
+        background-color: color-mix(in srgb, var(--brand-color) 28%, transparent);
     }
 
     .transparent-button {
-        @apply flex cursor-pointer appearance-none place-content-center items-center gap-x-1 whitespace-nowrap rounded-md border-2 border-transparent px-3 py-1.5 font-semibold text-gray-600 transition-all marker:shadow hover:bg-gray-100 focus:bg-gray-100 dark:hover:bg-gray-950 dark:focus:bg-gray-950;
+        @apply flex cursor-pointer appearance-none place-content-center items-center gap-x-1 whitespace-nowrap rounded-lg border border-transparent px-3.5 py-1.5 font-medium text-gray-600 transition-all duration-150 hover:bg-gray-100 focus:bg-gray-100 active:scale-[0.98] dark:text-gray-300 dark:hover:bg-gray-800 dark:focus:bg-gray-800;
     }
 
+    /* Thin, unobtrusive scrollbars, as on macOS. */
     ::-webkit-scrollbar {
-        width: 12px;
+        width: 10px;
+        height: 10px;
     }
 
     ::-webkit-scrollbar-track {
-        background: #f1f1f1;
+        background: transparent;
     }
 
     ::-webkit-scrollbar-thumb {
-        background: #888;
-        border-radius: 6px;
+        background-color: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        border: 2px solid transparent;
+        background-clip: content-box;
     }
 
     ::-webkit-scrollbar-thumb:hover {
-        background: #555;
+        background-color: rgba(0, 0, 0, 0.35);
+    }
+
+    .dark ::-webkit-scrollbar-thumb {
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .dark ::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(255, 255, 255, 0.35);
     }
 
     /* Firefox */
     * {
         scrollbar-width: thin;
-        scrollbar-color: #888 #f1f1f1;
+        scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+    }
+
+    .dark * {
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
     }
 
     ::selection {
-        background-color: rgba(0, 68, 242, .2);
+        background-color: color-mix(in srgb, var(--brand-color) 25%, transparent);
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
     }
 
     body {
-        @apply bg-gray-100 text-sm text-gray-800;
+        @apply bg-gray-100 text-sm text-gray-800 antialiased;
+        letter-spacing: -0.006em;
+        font-feature-settings: "kern", "liga", "calt";
+    }
+
+    .dark body {
+        color-scheme: dark;
+    }
+
+    h1, h2, h3 {
+        letter-spacing: -0.015em;
+    }
+
+    /*
+     * Focus ring: a soft halo in the accent color on keyboard focus,
+     * the way macOS draws it, instead of the browser default outline.
+     */
+    :focus-visible {
+        outline: 3px solid color-mix(in srgb, var(--brand-color) 45%, transparent);
+        outline-offset: 1px;
+    }
+
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+        outline: none;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        border-color: var(--brand-color) !important;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-color) 22%, transparent);
+    }
+
+    input[type="checkbox"]:focus,
+    input[type="radio"]:focus,
+    input[type="color"]:focus,
+    input[type="file"]:focus {
+        box-shadow: none;
+    }
+
+    input,
+    textarea,
+    select {
+        @apply transition-[border-color,box-shadow] duration-150;
+    }
+
+    input[type="checkbox"],
+    input[type="radio"] {
+        accent-color: var(--brand-color);
+    }
+
+    /*
+     * Materials: the header and sidebar are translucent bars that let
+     * the content scroll beneath them, giving the layout depth.
+     */
+    .apple-material {
+        background-color: rgba(255, 255, 255, 0.78) !important;
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        backdrop-filter: saturate(180%) blur(20px);
+        border-color: rgba(60, 60, 67, 0.18) !important;
+    }
+
+    .dark .apple-material {
+        background-color: rgba(28, 28, 30, 0.78) !important;
+        border-color: rgba(84, 84, 88, 0.5) !important;
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .apple-material {
+            background-color: #fff !important;
+        }
+
+        .dark .apple-material {
+            background-color: #1C1C1E !important;
+        }
+    }
+
+    /* Respect the user's motion and transparency settings. */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+        .apple-material {
+            background-color: #fff !important;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        .dark .apple-material {
+            background-color: #1C1C1E !important;
+        }
     }
 
     button:disabled {
@@ -563,7 +697,7 @@
 
     .draggable-ghost {
         opacity: 0.5;
-        background: #e0e7ff;
+        background: #EBF4FF;
     }
 
     html.dark [class^="icon-"],
@@ -588,15 +722,15 @@
     }
 
     .journal-scroll::-webkit-scrollbar-track {
-        background-color: #fff;
+        background-color: transparent;
         cursor: pointer;
         border-radius: 12px;
-        border: 1px solid #e9e9e9;
+        border: 1px solid #E5E5EA;
     }
 
     .journal-scroll::-webkit-scrollbar-thumb {
         cursor: pointer;
-        background-color: #e9e9e9;
+        background-color: #E5E5EA;
         border-radius: 12px;
         border: 3px solid transparent;
         background-clip: content-box;
@@ -650,12 +784,12 @@
 
 .tox .tox-toolbar__group:last-child button {
     padding: 6px 8px;
-    background: #eff6ff;
-    color: #2563EB;
+    background: #EBF4FF;
+    color: #007AFF;
 }
 
 .tox .tox-toolbar__group:last-child button:hover {
-    background: #dbeafe;
+    background: #D6E9FF;
 }
 
 .tox .tox-toolbar__group:last-child button[aria-disabled="true"] {
@@ -667,7 +801,7 @@
 }
 
 .tox .tox-toolbar__group:last-child button:hover {
-    @apply border-0 !bg-[#3389ec] text-white shadow-none;
+    @apply border-0 !bg-[#007AFF] text-white shadow-none;
 }
 
 .tox.tox-silver-sink.tox-tinymce-aux {
