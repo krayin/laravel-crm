@@ -649,7 +649,7 @@
 
                 data() {
                     return {
-                        adjustmentAmount: '0.0000',
+                        adjustmentAmount: '{{ number_format((float) (old('adjustment_amount') ?? $quote->adjustment_amount ?? 0), 4, '.', '') }}',
 
                         products: @json($initialQuoteItems),
 
