@@ -2,6 +2,7 @@
 
 namespace Webkul\Activity\Repositories;
 
+use Illuminate\Http\UploadedFile;
 use Webkul\Activity\Contracts\Activity;
 use Webkul\Core\Eloquent\Repository;
 
@@ -26,7 +27,7 @@ class ActivityRepository extends Repository
     {
         $activity = parent::create($data);
 
-        if (isset($data['file'])) {
+        if (isset($data['file']) && $data['file'] instanceof UploadedFile) {
             app(FileRepository::class)->create([
                 'name' => $data['name'] ?? $data['file']->getClientOriginalName(),
                 'path' => $data['file']->store('activities/'.$activity->id),
