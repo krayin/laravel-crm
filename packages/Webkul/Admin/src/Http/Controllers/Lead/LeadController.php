@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Prettus\Repository\Criteria\RequestCriteria;
 use Webkul\Admin\DataGrids\Lead\LeadDataGrid;
@@ -530,15 +531,18 @@ class LeadController extends Controller
      */
     public function kanbanLookup()
     {
+        $searchableColumns = collect($this->getKanbanColumns())
+            ->filter(fn ($column) => ! empty($column['filterable_options']['repository']));
+
         $params = $this->validate(request(), [
-            'column' => ['required'],
+            'column' => ['required', Rule::in($searchableColumns->pluck('index')->all())],
             'search' => ['required', 'min:2'],
         ]);
 
         /**
          * Finding the first column from the collection.
          */
-        $column = collect($this->getKanbanColumns())->where('index', $params['column'])->firstOrFail();
+        $column = $searchableColumns->firstWhere('index', $params['column']);
 
         /**
          * Fetching on the basis of column options, limited to the records the user may open.

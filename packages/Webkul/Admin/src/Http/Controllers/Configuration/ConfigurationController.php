@@ -73,10 +73,14 @@ class ConfigurationController extends Controller
      */
     public function search(): JsonResponse
     {
-        $results = $this->configurationRepository->search(
-            system_config()->getItems(),
-            request()->query('query')
-        );
+        $query = trim((string) request()->query('query', ''));
+
+        $results = $query === ''
+            ? []
+            : $this->configurationRepository->search(
+                system_config()->getItems(),
+                $query
+            );
 
         return new JsonResponse([
             'data' => $results,

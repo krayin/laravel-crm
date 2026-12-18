@@ -84,7 +84,7 @@ class ActivityController extends Controller
             'comment' => 'required_if:type,note',
             'schedule_from' => 'required_unless:type,note,file',
             'schedule_to' => 'required_unless:type,note,file',
-            'file' => 'required_if:type,file',
+            'file' => 'required_if:type,file|nullable|file',
         ]);
 
         if (request('type') === 'meeting') {
