@@ -35,6 +35,12 @@ return [
             'root' => storage_path('app'),
         ],
 
+        'attribute-files' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/attribute-files'),
+            'serve' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

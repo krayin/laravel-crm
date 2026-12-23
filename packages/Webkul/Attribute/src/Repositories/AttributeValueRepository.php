@@ -87,13 +87,13 @@ class AttributeValueRepository extends Repository
                     ? $data[$attribute->code]
                     : null;
 
-                $data[$attribute->code] = $file
-                    ? $file->store($data['entity_type'].'/'.$data['entity_id'])
-                    : null;
-
-                if ($file && $data[$attribute->code]) {
-                    $this->sanitizeSvg($data[$attribute->code], $file);
+                if ($file && $attribute->type === 'image') {
+                    validator([$attribute->code => $file], [$attribute->code => 'image|mimes:bmp,jpeg,jpg,png,gif,webp'])->validate();
                 }
+
+                $data[$attribute->code] = $file
+                    ? $this->storeSanitizedUpload($file, $attribute->entity_type.'/'.$data['entity_id'], 'attribute-files')
+                    : null;
             }
 
             $attributeValue = $this->findOneWhere([
@@ -116,7 +116,7 @@ class AttributeValueRepository extends Repository
 
                 if ($attribute->type == 'image' || $attribute->type == 'file') {
                     if ($attributeValue->text_value) {
-                        Storage::delete($attributeValue->text_value);
+                        Storage::disk('attribute-files')->delete($attributeValue->text_value);
                     }
                 }
             }

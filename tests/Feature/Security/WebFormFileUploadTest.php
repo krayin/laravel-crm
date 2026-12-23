@@ -28,11 +28,13 @@ function isolatePublicDisk(): void
     $root = sys_get_temp_dir().'/krayin-upload-'.bin2hex(random_bytes(8));
 
     config([
+        'filesystems.disks.attribute-files.root' => $root.'-private',
         'filesystems.disks.public.root' => $root,
         'filesystems.disks.public.driver' => 'local',
     ]);
 
     Storage::forgetDisk('public');
+    Storage::forgetDisk('attribute-files');
 }
 
 function uploadForm(string $attributeType = 'file'): array
@@ -116,7 +118,8 @@ it('strips script from an uploaded svg', function () {
 
     expect($path, 'the svg should still be stored')->not->toBeNull();
 
-    $contents = Storage::disk('public')->get($path);
+    Storage::disk('public')->assertMissing($path);
+    $contents = Storage::disk('attribute-files')->get($path);
 
     expect($contents)->not->toContain('<script')
         ->and($contents)->not->toContain('alert(');

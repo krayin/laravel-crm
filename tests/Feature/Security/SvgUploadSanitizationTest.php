@@ -2,6 +2,7 @@
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Webkul\Core\Traits\Sanitizer;
 
 /**
@@ -85,4 +86,13 @@ it('leaves a genuine non-svg upload untouched', function () {
     );
 
     expect(Storage::get('tinymce/real.png'))->toBe($png);
+});
+
+it('rejects an unreadable SVG before publishing the file', function () {
+    $file = UploadedFile::fake()->createWithContent('broken.svg', 'this is not an SVG document');
+
+    expect(fn () => $this->sanitizer->storeSanitizedUpload($file, 'configuration'))
+        ->toThrow(ValidationException::class);
+
+    Storage::assertMissing($file->hashName('configuration'));
 });
