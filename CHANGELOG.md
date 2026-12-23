@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## **v2.2.9 (Upcoming)**
 
+* [security] Enforced contact ownership scope when linking and displaying people on leads.
+
 * [security] Fixed stored cross-site scripting through activity attachments by serving them as authenticated downloads from private storage.
 
 * #2798[fixed] Fixed the dashboard open leads by stages chart including leads from other pipelines when a pipeline is selected.
