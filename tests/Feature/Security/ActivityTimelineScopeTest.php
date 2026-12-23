@@ -6,6 +6,7 @@ use Webkul\Contact\Repositories\PersonRepository;
 use Webkul\Email\Models\Email;
 use Webkul\Lead\Models\Lead;
 use Webkul\Product\Models\Product;
+use Webkul\User\Models\Group;
 use Webkul\User\Models\Role;
 use Webkul\User\Models\User;
 
@@ -229,3 +230,52 @@ it('still serves a product timeline, which nobody owns', function () {
 
     expect($response->status())->toBe(200);
 });
+
+it('validates activity relationship scope before saving changes', function (string $field) {
+    $actor = timelineScopeUser('individual');
+    $other = timelineScopeUser('individual');
+    $ownLead = timelineLeadOwnedBy($actor, 'Original note');
+    $otherLead = timelineLeadOwnedBy($other, 'Other note');
+    $activity = $ownLead->activities()->where('comment', 'Original note')->firstOrFail();
+    $target = match ($field) {
+        'lead_id' => $otherLead->id,
+        'participants.users' => [$other->id],
+        'participants.persons' => [$otherLead->person_id],
+        'person_id' => $otherLead->person_id,
+    };
+    $input = ['type' => 'note', 'comment' => 'Updated note'];
+    data_set($input, $field, $target);
+    $count = Activity::count();
+
+    $this->actingAs($actor, 'user')
+        ->postJson(route('admin.activities.store'), $input)->assertUnprocessable();
+    $this->putJson(route('admin.activities.update', $activity->id), $input)->assertUnprocessable();
+
+    expect(Activity::count())->toBe($count)
+        ->and($activity->fresh()->comment)->toBe('Original note')
+        ->and($activity->leads()->pluck('leads.id')->all())->toBe([$ownLead->id]);
+})->with(['lead_id', 'person_id', 'participants.users', 'participants.persons']);
+
+it('allows authorized activity links and keeps the original owner', function (string $scope) {
+    $actor = timelineScopeUser($scope);
+    $owner = $scope === 'individual' ? $actor : timelineScopeUser('individual');
+    if ($scope === 'group') {
+        $group = Group::create(['name' => uniqid('activity-')]);
+        $group->users()->attach([$actor->id, $owner->id]);
+    }
+    $lead = timelineLeadOwnedBy($owner, 'Allowed note');
+    $activity = $lead->activities()->where('comment', 'Allowed note')->firstOrFail();
+
+    $this->actingAs($actor, 'user')
+        ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+        ->putJson(route('admin.activities.update', $activity->id), [
+            'comment' => 'Allowed edit',
+            'user_id' => timelineScopeUser('individual')->id,
+            'participants' => ['users' => [$owner->id], 'persons' => [$lead->person_id]],
+            'lead_id' => $lead->id,
+        ])->assertOk();
+
+    expect($activity->fresh()->user_id)->toBe($owner->id)
+        ->and($activity->fresh()->comment)->toBe('Allowed edit')
+        ->and($activity->participants()->count())->toBe(2);
+})->with(['individual', 'group', 'global']);

@@ -359,12 +359,32 @@ class AttributeController extends Controller
 
         $attributeValue = $this->attributeValueRepository
             ->findWhere(['text_value' => $path])
-            ->first(fn ($value) => in_array($value->attribute?->type, ['file', 'image'], true));
+            ->first(fn ($value) => $value->entity_type === $value->attribute?->entity_type
+                && in_array($value->attribute->type, ['file', 'image'], true));
 
         if (! $attributeValue) {
             abort(404);
         }
 
-        return Storage::download($attributeValue->text_value);
+        $entity = config('attribute_entity_types.'.$attributeValue->entity_type);
+        abort_unless(isset($entity['view_permission']) && bouncer()->hasPermission($entity['view_permission']), 401);
+
+        $query = app($entity['repository'])->getModel()->newQuery();
+        bouncer()->scopeToAuthorizedUsers($query)->findOrFail($attributeValue->entity_id);
+
+        $disk = Storage::disk('attribute-files');
+        abort_unless(dirname($path) === $attributeValue->entity_type.'/'.$attributeValue->entity_id && $disk->exists($path), 404);
+
+        $headers = ['X-Content-Type-Options' => 'nosniff', 'Content-Security-Policy' => "sandbox; default-src 'none'", 'Cache-Control' => 'private, no-store'];
+        
+        if ($attributeValue->attribute->type === 'image' && request()->boolean('preview')) {
+            $mime = $disk->mimeType($path);
+            
+            if (in_array($mime, ['image/bmp', 'image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
+                return $disk->response($path, null, $headers + ['Content-Type' => $mime]);
+            }
+        }
+
+        return $disk->download($path, null, $headers + ['Content-Type' => 'application/octet-stream']);
     }
 }

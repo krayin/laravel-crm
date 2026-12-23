@@ -5,11 +5,12 @@ namespace Webkul\Core\Traits;
 use enshrined\svgSanitize\data\AllowedAttributes;
 use enshrined\svgSanitize\data\AllowedTags;
 use enshrined\svgSanitize\Sanitizer as MainSanitizer;
-use Exception;
 use HTMLPurifier;
 use HTMLPurifier_Config;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 /**
  * Trait for sanitizing SVG uploads to prevent security vulnerabilities.
@@ -52,64 +53,57 @@ trait Sanitizer
     public function sanitizeSvg(string $path, UploadedFile $file): void
     {
         try {
-            $svgContent = Storage::get($path);
-
-            if (! $svgContent) {
-                return;
+            $contents = Storage::get($path);
+            
+            if (! is_string($contents)) {
+                throw new RuntimeException('Unable to read the uploaded file.');
             }
 
-            /**
-             * The decision to sanitize must not rest on the client-supplied file name alone. An SVG
-             * uploaded as `payload.png` passes a name-based check while still being stored — and
-             * later served — as an SVG, so the markup itself and the stored path are consulted too.
-             */
-            if (
-                ! $this->isSvgFile($file)
-                && ! $this->isSvgPath($path)
-                && ! $this->hasSvgMarkup($svgContent)
-            ) {
-                return;
+            $clean = $this->cleanUpload($contents, $file, $path);
+            
+            if ($clean !== $contents && ! Storage::put($path, $clean)) {
+                throw new RuntimeException('Unable to save the sanitized file.');
             }
-
-            $sanitizer = new MainSanitizer;
-            $sanitizer->setAllowedAttrs(new AllowedAttributes);
-            $sanitizer->setAllowedTags(new AllowedTags);
-
-            $sanitizer->minify(true);
-            $sanitizer->removeRemoteReferences(true);
-            $sanitizer->removeXMLTag(true);
-
-            $sanitizer->setXMLOptions(LIBXML_NONET | LIBXML_NOBLANKS);
-
-            $sanitizedContent = $sanitizer->sanitize($svgContent);
-
-            if ($sanitizedContent === false) {
-                $patterns = [
-                    '/<script\b[^>]*>(.*?)<\/script>/is',
-                    '/\bon\w+\s*=\s*["\'][^"\']*["\']/i',
-                    '/javascript\s*:/i',
-                    '/data\s*:[^,]*base64/i',
-                ];
-
-                $sanitizedContent = $svgContent;
-
-                foreach ($patterns as $pattern) {
-                    $sanitizedContent = preg_replace($pattern, '', $sanitizedContent);
-                }
-
-                Storage::put($path, $sanitizedContent);
-
-                return;
-            }
-
-            $sanitizedContent = preg_replace('/(<script.*?>.*?<\/script>)|(\son\w+\s*=\s*["\'][^"\']*["\'])/is', '', $sanitizedContent);
-
-            Storage::put($path, $sanitizedContent);
-        } catch (Exception $e) {
-            report($e->getMessage());
-
+        } catch (\Throwable $e) {
             Storage::delete($path);
+            throw $e;
         }
+    }
+
+    public function storeSanitizedUpload(UploadedFile $file, string $directory, ?string $disk = null): string
+    {
+        $path = $file->hashName($directory);
+        $contents = $file->get();
+        $clean = $this->cleanUpload($contents, $file, $path);
+        
+        if (! Storage::disk($disk)->put($path, $clean)) {
+            throw new RuntimeException('Unable to store the uploaded file.');
+        }
+
+        return $path;
+    }
+
+    private function cleanUpload(string $contents, UploadedFile $file, string $path): string
+    {
+        if (! $this->isSvgFile($file) && ! $this->isSvgPath($path) && ! $this->hasSvgMarkup($contents)) {
+            return $contents;
+        }
+
+        $sanitizer = new MainSanitizer;
+        $sanitizer->setAllowedAttrs(new AllowedAttributes);
+        $sanitizer->setAllowedTags(new AllowedTags);
+        $sanitizer->minify(true);
+        $sanitizer->removeRemoteReferences(true);
+        $sanitizer->removeXMLTag(true);
+        $sanitizer->setXMLOptions(LIBXML_NONET | LIBXML_NOBLANKS);
+
+        $clean = $sanitizer->sanitize($contents);
+        
+        if (! is_string($clean) || trim($clean) === '') {
+            throw ValidationException::withMessages(['file' => trans('validation.image', ['attribute' => 'SVG'])]);
+        }
+
+        return $clean;
     }
 
     /**

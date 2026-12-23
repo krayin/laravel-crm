@@ -153,6 +153,7 @@ class Bouncer
             'admin.datagrid.saved_filters.store',
             'admin.datagrid.saved_filters.update',
             'admin.datagrid.saved_filters.destroy',
+            'admin.settings.attributes.download',
             'admin.tinymce.upload',
             'admin.settings.web_forms.form_js',
             'admin.settings.web_forms.form_store',

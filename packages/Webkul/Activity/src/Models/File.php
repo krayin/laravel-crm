@@ -3,7 +3,7 @@
 namespace Webkul\Activity\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Route;
 use Webkul\Activity\Contracts\File as FileContract;
 
 class File extends Model implements FileContract
@@ -34,15 +34,17 @@ class File extends Model implements FileContract
     ];
 
     /**
-     * Get image url for the product image.
+     * Get the authenticated attachment download URL.
      */
     public function url()
     {
-        return Storage::url($this->path);
+        return $this->getKey() && Route::has('admin.activities.file_download')
+            ? route('admin.activities.file_download', $this->getKey())
+            : null;
     }
 
     /**
-     * Get image url for the product image.
+     * Get the attachment download URL attribute.
      */
     public function getUrlAttribute()
     {

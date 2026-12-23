@@ -74,7 +74,10 @@ class Lead extends Model implements LeadContract
      */
     public function person(): BelongsTo
     {
-        return $this->belongsTo(PersonProxy::modelClass());
+        $relation = $this->belongsTo(PersonProxy::modelClass());
+        $relation->getQuery()->visibleToCurrentUser();
+
+        return $relation;
     }
 
     /**
