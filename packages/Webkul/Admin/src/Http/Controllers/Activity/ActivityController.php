@@ -84,7 +84,7 @@ class ActivityController extends Controller
             'comment' => 'required_if:type,note',
             'schedule_from' => 'required_unless:type,note,file',
             'schedule_to' => 'required_unless:type,note,file',
-            'file' => 'required_if:type,file',
+            'file' => 'nullable|required_if:type,file|file',
         ]);
 
         if (request('type') === 'meeting') {
@@ -223,7 +223,10 @@ class ActivityController extends Controller
         $this->preventUnauthorizedAccess($this->activityOwnerIds($file->activity));
 
         try {
-            return Storage::download($file->path);
+            return Storage::disk(FileRepository::DISK)->download($file->path, null, [
+                'Content-Type' => 'application/octet-stream',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
         } catch (\Exception $exception) {
             abort(404);
         }

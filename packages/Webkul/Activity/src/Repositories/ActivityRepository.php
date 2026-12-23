@@ -2,6 +2,10 @@
 
 namespace Webkul\Activity\Repositories;
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use Throwable;
 use Webkul\Activity\Contracts\Activity;
 use Webkul\Core\Eloquent\Repository;
 
@@ -24,15 +28,7 @@ class ActivityRepository extends Repository
      */
     public function create(array $data)
     {
-        $activity = parent::create($data);
-
-        if (isset($data['file'])) {
-            app(FileRepository::class)->create([
-                'name' => $data['name'] ?? $data['file']->getClientOriginalName(),
-                'path' => $data['file']->store('activities/'.$activity->id),
-                'activity_id' => $activity->id,
-            ]);
-        }
+        $activity = isset($data['file']) ? $this->createWithFile($data) : parent::create($data);
 
         if (! isset($data['participants'])) {
             return $activity;
@@ -51,6 +47,42 @@ class ActivityRepository extends Repository
         }
 
         return $activity;
+    }
+
+    /**
+     * Create the activity and its attachment record together.
+     */
+    private function createWithFile(array $data): Activity
+    {
+        $path = null;
+
+        try {
+            return DB::transaction(function () use ($data, &$path) {
+                $activity = parent::create($data);
+                $file = $data['file'];
+                $directory = FileRepository::DIRECTORY.'/'.$activity->id;
+                $name = $file->hashName();
+                $path = $directory.'/'.$name;
+
+                if ($file->storeAs($directory, $name, FileRepository::DISK) === false) {
+                    throw new RuntimeException('Unable to store the activity attachment.');
+                }
+
+                app(FileRepository::class)->create([
+                    'name' => $data['name'] ?? $file->getClientOriginalName(),
+                    'path' => $path,
+                    'activity_id' => $activity->id,
+                ]);
+
+                return $activity;
+            });
+        } catch (Throwable $exception) {
+            if ($path) {
+                Storage::disk(FileRepository::DISK)->delete($path);
+            }
+
+            throw $exception;
+        }
     }
 
     /**
