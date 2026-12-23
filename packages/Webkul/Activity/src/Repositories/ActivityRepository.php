@@ -34,13 +34,13 @@ class ActivityRepository extends Repository
             return $activity;
         }
 
-        foreach ($data['participants']['users'] ?? [] as $userId) {
+        foreach (array_filter($data['participants']['users'] ?? []) as $userId) {
             $activity->participants()->create([
                 'user_id' => $userId,
             ]);
         }
 
-        foreach ($data['participants']['persons'] ?? [] as $personId) {
+        foreach (array_filter($data['participants']['persons'] ?? []) as $personId) {
             $activity->participants()->create([
                 'person_id' => $personId,
             ]);
