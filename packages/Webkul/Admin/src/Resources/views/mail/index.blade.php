@@ -607,6 +607,15 @@
                 },
         
                 mounted() {
+                    @if ($route === 'inbox')
+                        // Keep selections across pages, but never carry them into a new filter.
+                        const datagrid = this.$refs.datagrid;
+
+                        datagrid.$watch('applied.filters.columns', () => {
+                            datagrid.applied.massActions.indices = [];
+                        });
+                    @endif
+
                     const params = new URLSearchParams(window.location.search);
         
                     if (params.get('openModal')) {
