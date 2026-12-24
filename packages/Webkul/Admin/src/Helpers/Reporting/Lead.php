@@ -454,7 +454,7 @@ class Lead extends AbstractReporting
             case 'day':
                 return "DATE($dateColumn)";
             case 'week':
-                return "DATE_FORMAT($dateColumn, '%Y-%u')";
+                return "DATE_FORMAT($dateColumn, '%x-%v')";
             case 'month':
                 return "DATE_FORMAT($dateColumn, '%Y-%m')";
             case 'year':
@@ -473,7 +473,7 @@ class Lead extends AbstractReporting
             case 'day':
                 return $date->format('Y-m-d');
             case 'week':
-                return $date->format('Y-W');
+                return $date->format('o-W');
             case 'month':
                 return $date->format('Y-m');
             case 'year':
@@ -492,7 +492,7 @@ class Lead extends AbstractReporting
             case 'day':
                 return $date->format('M d');
             case 'week':
-                return 'Week '.$date->format('W, Y');
+                return 'Week '.$date->format('W, o');
             case 'month':
                 return $date->format('M Y');
             case 'year':
