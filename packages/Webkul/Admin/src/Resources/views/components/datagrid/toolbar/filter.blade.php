@@ -35,6 +35,7 @@
                 <x-admin::drawer
                     width="350px"
                     ref="filterDrawer"
+                    @close="resetFilters"
                 >
                     <x-slot:toggle>
                         <div class="relative flex cursor-pointer items-center rounded-md bg-sky-100 px-4 py-[9px] font-semibold text-sky-600 dark:bg-brandColor dark:text-white">
@@ -936,9 +937,7 @@
             },
 
             mounted() {
-                this.filters.columns = this.getAppliedColumns();
-
-                this.savedFilters.params.filters.columns = JSON.parse(JSON.stringify(this.filters.columns));
+                this.resetFilters();
 
                 this.getSavedFilters();
             },
@@ -950,6 +949,14 @@
             },
 
             methods: {
+                resetFilters() {
+                    // Draft values can include nested arrays. Keep them separate from the active query.
+                    this.filters.columns = JSON.parse(JSON.stringify(this.getAppliedColumns()));
+                    this.savedFilters.params.filters.columns = JSON.parse(JSON.stringify(this.filters.columns));
+                    this.isFilterDirty = false;
+                    this.isShowSavedFilters = false;
+                },
+
                 /**
                  * Has any column.
                  *
@@ -1123,7 +1130,7 @@
                  * @returns {void}
                  */
                 applyFilters() {
-                    this.$emit('applyFilters', this.filters);
+                    this.$emit('applyFilters', JSON.parse(JSON.stringify(this.filters)));
 
                     this.$refs.filterDrawer.close();
                 },

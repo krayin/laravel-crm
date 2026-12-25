@@ -63,6 +63,7 @@ class EmailDataGrid extends DataGrid
 
         $this->addFilter('id', 'emails.id');
         $this->addFilter('name', 'emails.name');
+        $this->addFilter('is_read', 'emails.is_read');
         $this->addFilter('tags', 'tags.name');
         $this->addFilter('created_at', 'emails.created_at');
 
@@ -131,6 +132,26 @@ class EmailDataGrid extends DataGrid
             'searchable' => true,
             'filterable' => true,
         ]);
+
+        if (request()->route('route') === 'inbox') {
+            $this->addColumn([
+                'index' => 'is_read',
+                'label' => trans('admin::app.mail.index.datagrid.read-status'),
+                'type' => 'boolean',
+                'visibility' => false,
+                'filterable' => true,
+                'allow_multiple_values' => false,
+                'filterable_options' => [
+                    [
+                        'label' => trans('admin::app.mail.index.datagrid.read'),
+                        'value' => '1',
+                    ], [
+                        'label' => trans('admin::app.mail.index.datagrid.unread'),
+                        'value' => '0',
+                    ],
+                ],
+            ]);
+        }
 
         $this->addColumn([
             'index' => 'tags',
