@@ -336,7 +336,7 @@
 
                             <!-- Card Content -->
                             <div class="grid gap-2">
-                                <template v-for="column in available.columns">
+                                <template v-for="column in available.columns.filter(column => column.visibility)">
                                     <div class="flex flex-wrap items-baseline gap-x-2">
                                         <span 
                                             :class="{'font-semibold': ! record.is_read}"
@@ -607,14 +607,12 @@
                 },
         
                 mounted() {
-                    @if ($route === 'inbox')
-                        // Keep selections across pages, but never carry them into a new filter.
-                        const datagrid = this.$refs.datagrid;
+                    // Keep selections across pages, but never carry them into a new filter.
+                    const datagrid = this.$refs.datagrid;
 
-                        datagrid.$watch('applied.filters.columns', () => {
-                            datagrid.applied.massActions.indices = [];
-                        });
-                    @endif
+                    datagrid.$watch('applied.filters.columns', () => {
+                        datagrid.applied.massActions.indices = [];
+                    });
 
                     const params = new URLSearchParams(window.location.search);
         

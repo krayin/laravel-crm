@@ -4,7 +4,7 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## **v2.2.9 (Upcoming)**
 
-* #2841[feature] Added a read status filter to the inbox so users can select read or unread messages for bulk actions.
+* #2841[feature] Added a read status filter to the inbox so users can select read or unread messages for bulk actions. Changing filters or searching clears the selection in all mail folders.
 
 * #2798[fixed] Fixed the dashboard open leads by stages chart including leads from other pipelines when a pipeline is selected.
 
