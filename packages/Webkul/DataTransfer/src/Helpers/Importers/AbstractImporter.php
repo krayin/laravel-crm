@@ -558,13 +558,13 @@ abstract class AbstractImporter
     protected function authorizeBatchRecords(ImportBatchContract $batch): void
     {
         $actors = array_unique(array_filter([$batch->import->actor_id, auth()->guard('user')->id()]));
-        abort_unless($actors, 401);
+        abort_if($actors === [], 401);
         $rows = collect($batch->data);
         $type = $batch->import->type;
 
         foreach ($actors as $id) {
             $actor = UserProxy::query()->findOrFail($id);
-            abort_unless($actor->status, 401);
+            abort_if(! $actor->status, 401);
             $owners = $actor->authorizedOwnerIds();
             if ($owners === null) {
                 continue;

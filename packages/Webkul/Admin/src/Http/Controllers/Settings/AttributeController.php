@@ -376,10 +376,10 @@ class AttributeController extends Controller
         abort_unless(dirname($path) === $attributeValue->entity_type.'/'.$attributeValue->entity_id && $disk->exists($path), 404);
 
         $headers = ['X-Content-Type-Options' => 'nosniff', 'Content-Security-Policy' => "sandbox; default-src 'none'", 'Cache-Control' => 'private, no-store'];
-        
+
         if ($attributeValue->attribute->type === 'image' && request()->boolean('preview')) {
             $mime = $disk->mimeType($path);
-            
+
             if (in_array($mime, ['image/bmp', 'image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
                 return $disk->response($path, null, $headers + ['Content-Type' => $mime]);
             }

@@ -1,12 +1,15 @@
-name: Linting Tests
+name: Apply Pint Formatting
 
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
 
 permissions:
   contents: write
 
 jobs:
   linting_tests:
+    if: ${{ !github.event.deleted }}
     runs-on: ${{ matrix.operating-systems }}
 
     strategy:

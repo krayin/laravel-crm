@@ -9,6 +9,11 @@ use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 use Webkul\User\Contracts\User as UserContract;
 
+/**
+ * @property string $view_permission
+ * @property bool|int $status
+ * @property-read Role|null $role
+ */
 class User extends Authenticatable implements UserContract
 {
     use HasApiTokens, Notifiable;

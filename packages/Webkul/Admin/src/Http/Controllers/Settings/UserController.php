@@ -538,7 +538,7 @@ class UserController extends Controller
     {
         $actor = auth()->guard('user')->user();
         if ($groups && $actor->view_permission !== 'global') {
-            abort_if(array_diff($groups, $actor->groups()->pluck('groups.id')->all()), 401);
+            abort_if(array_diff($groups, $actor->groups()->pluck('groups.id')->all()) !== [], 401);
         }
     }
 }

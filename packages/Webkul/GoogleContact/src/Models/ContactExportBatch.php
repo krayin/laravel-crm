@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\Contact\Models\PersonProxy;
 use Webkul\GoogleContact\Contracts\ContactExportBatch as ContactExportBatchContract;
+use Webkul\User\Models\User;
 use Webkul\User\Models\UserProxy;
 
 class ContactExportBatch extends Model implements ContactExportBatchContract
@@ -68,10 +69,15 @@ class ContactExportBatch extends Model implements ContactExportBatchContract
 
     /**
      * Get the user who triggered the export.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(UserProxy::modelClass());
+        /** @var class-string<User> $userClass */
+        $userClass = UserProxy::modelClass();
+
+        return $this->belongsTo($userClass);
     }
 
     /**

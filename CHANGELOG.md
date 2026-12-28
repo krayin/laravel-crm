@@ -2,7 +2,7 @@
 
 This changelog consists of the bug & security fixes and new features being included in the releases listed below.
 
-## **v2.2.9 (Upcoming)**
+## **v2.2.9**
 
 * [security] Fixed Sercurity issue.
 

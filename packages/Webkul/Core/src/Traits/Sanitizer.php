@@ -54,13 +54,13 @@ trait Sanitizer
     {
         try {
             $contents = Storage::get($path);
-            
+
             if (! is_string($contents)) {
                 throw new RuntimeException('Unable to read the uploaded file.');
             }
 
             $clean = $this->cleanUpload($contents, $file, $path);
-            
+
             if ($clean !== $contents && ! Storage::put($path, $clean)) {
                 throw new RuntimeException('Unable to save the sanitized file.');
             }
@@ -75,7 +75,7 @@ trait Sanitizer
         $path = $file->hashName($directory);
         $contents = $file->get();
         $clean = $this->cleanUpload($contents, $file, $path);
-        
+
         if (! Storage::disk($disk)->put($path, $clean)) {
             throw new RuntimeException('Unable to store the uploaded file.');
         }
@@ -98,7 +98,7 @@ trait Sanitizer
         $sanitizer->setXMLOptions(LIBXML_NONET | LIBXML_NOBLANKS);
 
         $clean = $sanitizer->sanitize($contents);
-        
+
         if (! is_string($clean) || trim($clean) === '') {
             throw ValidationException::withMessages(['file' => trans('validation.image', ['attribute' => 'SVG'])]);
         }

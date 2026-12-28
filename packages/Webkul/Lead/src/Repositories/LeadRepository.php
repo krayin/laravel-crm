@@ -232,6 +232,9 @@ class LeadRepository extends Repository
         return $lead;
     }
 
+    /**
+     * @param  array{person?: array{id?: int|string|null, ...}|null, person_id?: int|string|null, ...}  $data
+     */
     private function resolvePerson(array $data): array
     {
         if (isset($data['person'])) {
