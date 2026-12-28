@@ -268,7 +268,7 @@
     "isDynamicEntry": true
   },
   "src/Resources/assets/css/app.css": {
-    "file": "assets/app-CnoV2kiD.css",
+    "file": "assets/app-DxdKWjhF.css",
     "src": "src/Resources/assets/css/app.css",
     "isEntry": true
   },
@@ -277,11 +277,11 @@
     "src": "src/Resources/assets/fonts/icomoon.woff"
   },
   "src/Resources/assets/images/corner-clip.svg": {
-    "file": "assets/corner-clip-DsfWoKt7.svg",
+    "file": "assets/corner-clip-DTlV3Sl-.svg",
     "src": "src/Resources/assets/images/corner-clip.svg"
   },
   "src/Resources/assets/images/dark-corner-clip.svg": {
-    "file": "assets/dark-corner-clip-Deux0RQO.svg",
+    "file": "assets/dark-corner-clip-B5ACo0ZB.svg",
     "src": "src/Resources/assets/images/dark-corner-clip.svg"
   },
   "src/Resources/assets/images/dark-logo.svg": {
@@ -369,7 +369,7 @@
     "src": "src/Resources/assets/images/mobile-light-logo.svg"
   },
   "src/Resources/assets/js/app.js": {
-    "file": "assets/app-3HMmX12V.js",
+    "file": "assets/app-oI-g8Au8.js",
     "name": "app",
     "src": "src/Resources/assets/js/app.js",
     "isEntry": true,
