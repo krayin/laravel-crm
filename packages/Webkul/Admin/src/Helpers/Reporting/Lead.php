@@ -152,8 +152,7 @@ class Lead extends AbstractReporting
      */
     public function getTotalLeads($startDate, $endDate): int
     {
-        return $this->leadRepository
-            ->resetModel()
+        return bouncer()->scopeToAuthorizedUsers($this->leadRepository->getModel()->newQuery())
             ->where('lead_pipeline_id', $this->pipeline->id)
             ->whereBetween('created_at', [$startDate, $endDate])
             ->count();
@@ -209,8 +208,7 @@ class Lead extends AbstractReporting
      */
     public function getTotalLeadValue($startDate, $endDate): float
     {
-        return $this->leadRepository
-            ->resetModel()
+        return bouncer()->scopeToAuthorizedUsers($this->leadRepository->getModel()->newQuery())
             ->where('lead_pipeline_id', $this->pipeline->id)
             ->whereBetween('created_at', [$startDate, $endDate])
             ->sum('lead_value');
@@ -237,8 +235,7 @@ class Lead extends AbstractReporting
      */
     public function getAverageLeadValue($startDate, $endDate): float
     {
-        return $this->leadRepository
-            ->resetModel()
+        return bouncer()->scopeToAuthorizedUsers($this->leadRepository->getModel()->newQuery())
             ->where('lead_pipeline_id', $this->pipeline->id)
             ->whereBetween('created_at', [$startDate, $endDate])
             ->avg('lead_value') ?? 0;
@@ -266,8 +263,7 @@ class Lead extends AbstractReporting
      */
     public function getTotalWonLeadValue($startDate, $endDate): ?float
     {
-        return $this->leadRepository
-            ->resetModel()
+        return bouncer()->scopeToAuthorizedUsers($this->leadRepository->getModel()->newQuery())
             ->whereIn('lead_pipeline_stage_id', $this->wonStageIds)
             ->whereBetween('created_at', [$startDate, $endDate])
             ->sum('lead_value');
@@ -295,8 +291,7 @@ class Lead extends AbstractReporting
      */
     public function getTotalLostLeadValue($startDate, $endDate): ?float
     {
-        return $this->leadRepository
-            ->resetModel()
+        return bouncer()->scopeToAuthorizedUsers($this->leadRepository->getModel()->newQuery())
             ->whereIn('lead_pipeline_stage_id', $this->lostStageIds)
             ->whereBetween('created_at', [$startDate, $endDate])
             ->sum('lead_value');
@@ -307,8 +302,7 @@ class Lead extends AbstractReporting
      */
     public function getTotalWonLeadValueBySources()
     {
-        return $this->leadRepository
-            ->resetModel()
+        return bouncer()->scopeToAuthorizedUsers($this->leadRepository->getModel()->newQuery())
             ->select(
                 'lead_sources.name',
                 DB::raw('SUM(lead_value) as total')
@@ -325,8 +319,7 @@ class Lead extends AbstractReporting
      */
     public function getTotalWonLeadValueByTypes()
     {
-        return $this->leadRepository
-            ->resetModel()
+        return bouncer()->scopeToAuthorizedUsers($this->leadRepository->getModel()->newQuery())
             ->select(
                 'lead_types.name',
                 DB::raw('SUM(lead_value) as total')
@@ -343,8 +336,7 @@ class Lead extends AbstractReporting
      */
     public function getOpenLeadsByStates()
     {
-        return $this->leadRepository
-            ->resetModel()
+        return bouncer()->scopeToAuthorizedUsers($this->leadRepository->getModel()->newQuery())
             ->select(
                 'lead_pipeline_stages.name',
                 DB::raw('COUNT(lead_value) as total')
@@ -376,8 +368,7 @@ class Lead extends AbstractReporting
 
         $groupColumn = $this->getGroupColumn($dateColumn, $period);
 
-        $query = $this->leadRepository
-            ->resetModel()
+        $query = bouncer()->scopeToAuthorizedUsers($this->leadRepository->getModel()->newQuery())
             ->select(
                 DB::raw("$groupColumn AS date"),
                 DB::raw('COUNT(DISTINCT id) AS count'),

@@ -77,6 +77,10 @@ class Product extends AbstractReporting
             ->select('*')
             ->addSelect(DB::raw('SUM('.$tablePrefix.'lead_products.quantity) as total_qty_ordered'))
             ->whereBetween('leads.closed_at', [$this->startDate, $this->endDate])
+            ->when(
+                ($userIds = bouncer()->getAuthorizedUserIds()) !== null,
+                fn ($query) => $query->whereIn('leads.user_id', $userIds)
+            )
             ->having(DB::raw('SUM('.$tablePrefix.'lead_products.quantity)'), '>', 0)
             ->groupBy('product_id')
             ->orderBy('total_qty_ordered', 'DESC')

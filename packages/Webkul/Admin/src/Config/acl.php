@@ -4,12 +4,12 @@ return [
     [
         'key' => 'dashboard',
         'name' => 'admin::app.layouts.dashboard',
-        'route' => 'admin.dashboard.index',
+        'route' => ['admin.dashboard.index', 'admin.dashboard.stats', 'admin.dashboard.export_pdf'],
         'sort' => 1,
     ], [
         'key' => 'leads',
         'name' => 'admin::app.acl.leads',
-        'route' => 'admin.leads.index',
+        'route' => ['admin.leads.index', 'admin.leads.get', 'admin.leads.search', 'admin.leads.kanban.look_up'],
         'sort' => 2,
     ], [
         'key' => 'leads.create',
@@ -24,7 +24,7 @@ return [
     ], [
         'key' => 'leads.view',
         'name' => 'admin::app.acl.view',
-        'route' => 'admin.leads.view',
+        'route' => ['admin.leads.view', 'admin.leads.activities.index'],
         'sort' => 2,
     ], [
         'key' => 'leads.edit',
@@ -39,7 +39,7 @@ return [
     ], [
         'key' => 'quotes',
         'name' => 'admin::app.acl.quotes',
-        'route' => 'admin.quotes.index',
+        'route' => ['admin.quotes.index', 'admin.quotes.search', 'admin.quotes.lead_products'],
         'sort' => 3,
     ], [
         'key' => 'quotes.create',
@@ -129,7 +129,7 @@ return [
     ], [
         'key' => 'activities',
         'name' => 'admin::app.acl.activities',
-        'route' => 'admin.activities.index',
+        'route' => ['admin.activities.index', 'admin.activities.get', 'admin.activities.file_download'],
         'sort' => 5,
     ], [
         'key' => 'activities.create',
@@ -154,7 +154,7 @@ return [
     ], [
         'key' => 'contacts.persons',
         'name' => 'admin::app.acl.persons',
-        'route' => 'admin.contacts.persons.index',
+        'route' => ['admin.contacts.persons.index', 'admin.contacts.persons.search'],
         'sort' => 1,
     ], [
         'key' => 'contacts.persons.create',
@@ -184,7 +184,7 @@ return [
     ], [
         'key' => 'contacts.persons.view',
         'name' => 'admin::app.acl.view',
-        'route' => 'admin.contacts.persons.view',
+        'route' => ['admin.contacts.persons.view', 'admin.contacts.persons.activities.index'],
         'sort' => 5,
     ], [
         'key' => 'contacts.organizations',
@@ -214,7 +214,7 @@ return [
     ], [
         'key' => 'products',
         'name' => 'admin::app.acl.products',
-        'route' => 'admin.products.index',
+        'route' => ['admin.products.index', 'admin.products.search'],
         'sort' => 7,
     ], [
         'key' => 'products.create',
@@ -239,12 +239,12 @@ return [
     ], [
         'key' => 'products.view',
         'name' => 'admin::app.acl.view',
-        'route' => 'admin.products.view',
+        'route' => ['admin.products.view', 'admin.products.warehouses', 'admin.products.activities.index'],
         'sort' => 3,
     ], [
         'key' => 'settings',
         'name' => 'admin::app.acl.settings',
-        'route' => 'admin.settings.index',
+        'route' => ['admin.settings.index', 'admin.settings.search'],
         'sort' => 8,
     ], [
         'key' => 'settings.user',
@@ -294,7 +294,7 @@ return [
     ], [
         'key' => 'settings.user.users',
         'name' => 'admin::app.acl.users',
-        'route' => 'admin.settings.users.index',
+        'route' => ['admin.settings.users.index', 'admin.settings.users.search'],
         'sort' => 3,
     ], [
         'key' => 'settings.user.users.create',
@@ -384,7 +384,7 @@ return [
     ], [
         'key' => 'settings.inventory.warehouse',
         'name' => 'admin::app.acl.warehouses',
-        'route' => ['admin.settings.warehouses.index'],
+        'route' => ['admin.settings.warehouses.index', 'admin.settings.warehouses.search', 'admin.settings.warehouses.products.index', 'admin.settings.warehouses.view', 'admin.settings.warehouse.activities.index', 'admin.settings.locations.search'],
         'sort' => 1,
     ], [
         'key' => 'settings.inventory.warehouse.create',
@@ -409,7 +409,7 @@ return [
     ], [
         'key' => 'settings.automation.attributes',
         'name' => 'admin::app.acl.attributes',
-        'route' => 'admin.settings.attributes.index',
+        'route' => ['admin.settings.attributes.index', 'admin.settings.attributes.check_unique_validation', 'admin.settings.attributes.lookup', 'admin.settings.attributes.lookup_entity', 'admin.settings.attributes.options'],
         'sort' => 1,
     ], [
         'key' => 'settings.automation.attributes.create',
@@ -489,7 +489,7 @@ return [
     ], [
         'key' => 'settings.automation.campaigns',
         'name' => 'admin::app.acl.campaigns',
-        'route' => 'admin.settings.marketing.campaigns.index',
+        'route' => ['admin.settings.marketing.campaigns.index', 'admin.settings.marketing.campaigns.events', 'admin.settings.marketing.campaigns.email-templates'],
         'sort' => 5,
     ], [
         'key' => 'settings.automation.campaigns.create',
@@ -582,7 +582,7 @@ return [
     ], [
         'key' => 'settings.other_settings.tags',
         'name' => 'admin::app.acl.tags',
-        'route' => 'admin.settings.tags.index',
+        'route' => ['admin.settings.tags.index', 'admin.settings.tags.search'],
         'sort' => 1,
     ], [
         'key' => 'settings.other_settings.tags.create',
@@ -602,7 +602,7 @@ return [
     ], [
         'key' => 'configuration',
         'name' => 'admin::app.acl.configuration',
-        'route' => 'admin.configuration.index',
+        'route' => ['admin.configuration.index', 'admin.configuration.search', 'admin.configuration.store', 'admin.configuration.download'],
         'sort' => 9,
     ], [
         'key' => 'help',

@@ -8,7 +8,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Webkul\Contact\Repositories\PersonRepository;
 use Webkul\GoogleContact\Models\ContactExportBatchItem;
 use Webkul\GoogleContact\Repositories\ContactExportBatchItemRepository;
 use Webkul\GoogleContact\Repositories\ContactExportBatchRepository;
@@ -29,7 +28,6 @@ class ExportChunk implements ShouldQueue
         ContactExportBatchItemRepository $batchItemRepository,
         GoogleContactAccountRepository $googleContactAccountRepository,
         GoogleContactsService $googleContactsService,
-        PersonRepository $personRepository,
     ): void {
         if ($this->batch()?->cancelled()) {
             return;
@@ -39,7 +37,7 @@ class ExportChunk implements ShouldQueue
 
         $account = $googleContactAccountRepository->findOneByField('user_id', $batch->user_id);
 
-        $items = $batchItemRepository->findWhereIn('id', $this->itemIds);
+        $items = $batch->items()->whereKey($this->itemIds)->get();
 
         if (! $account) {
             $this->markItemsFailed($batchItemRepository, $items, 'Google account is no longer connected.');
@@ -49,14 +47,13 @@ class ExportChunk implements ShouldQueue
             return;
         }
 
-        $personsById = $personRepository
-            ->findWhereIn('id', $items->pluck('person_id')->all())
+        $personsById = $batch->visiblePersons($items->pluck('person_id')->all())
             ->keyBy('id');
 
         $orderedPersons = $items->map(fn ($item) => $personsById->get($item->person_id))->filter()->values();
 
         try {
-            $results = $googleContactsService->batchCreateContacts($account, $orderedPersons->all());
+            $results = $orderedPersons->isEmpty() ? [] : $googleContactsService->batchCreateContacts($account, $orderedPersons->all());
         } catch (\Exception $exception) {
             $this->markItemsFailed($batchItemRepository, $items, $exception->getMessage());
 
@@ -66,7 +63,9 @@ class ExportChunk implements ShouldQueue
         }
 
         $exportedCount = 0;
-        $failedCount = 0;
+        $unavailable = $items->reject(fn ($item) => $personsById->has($item->person_id));
+        $this->markItemsFailed($batchItemRepository, $unavailable, 'Contact is no longer available to export.');
+        $failedCount = $unavailable->count();
 
         foreach ($orderedPersons->values() as $index => $person) {
             $item = $items->firstWhere('person_id', $person->id);

@@ -1,5 +1,5 @@
 @unless ($breadcrumbs->isEmpty())
-    <nav aria-label="">
+    <nav v-pre aria-label="">
         <ol class="flex flex-wrap">
             @foreach ($breadcrumbs as $breadcrumb)
                 @if (

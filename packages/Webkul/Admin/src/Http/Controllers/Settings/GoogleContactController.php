@@ -49,6 +49,10 @@ class GoogleContactController extends Controller
 
         $client = $this->googleClientFactory->make();
 
+        $state = bin2hex(random_bytes(32));
+        session()->put('google_contacts.state.'.auth()->guard('user')->id(), $state);
+        $client->setState($state);
+
         return redirect()->away($client->createAuthUrl());
     }
 
@@ -58,7 +62,10 @@ class GoogleContactController extends Controller
      */
     public function callback(Request $request): RedirectResponse
     {
-        if ($request->filled('error')) {
+        $state = $request->session()->pull('google_contacts.state.'.auth()->guard('user')->id());
+
+        if (! is_string($state) || ! is_string($request->input('state'))
+            || ! hash_equals($state, $request->input('state')) || $request->filled('error')) {
             session()->flash('error', trans('admin::app.settings.google-contacts.index.connect-failed'));
 
             return redirect()->route('admin.settings.google_contacts.index');

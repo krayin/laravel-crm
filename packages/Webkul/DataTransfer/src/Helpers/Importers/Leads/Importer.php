@@ -321,6 +321,15 @@ class Importer extends AbstractImporter
      */
     public function importBatch(ImportBatchContract $batch): bool
     {
+        return \DB::transaction(function () use ($batch) {
+            $this->authorizeBatchRecords($batch);
+
+            return $this->importBatchRecords($batch);
+        });
+    }
+
+    private function importBatchRecords(ImportBatchContract $batch): bool
+    {
         Event::dispatch('data_transfer.imports.batch.import.before', $batch);
 
         if ($batch->import->action == Import::ACTION_DELETE) {
@@ -351,6 +360,15 @@ class Importer extends AbstractImporter
      * Start the products linking process
      */
     public function linkBatch(ImportBatchContract $batch): bool
+    {
+        return \DB::transaction(function () use ($batch) {
+            $this->authorizeBatchRecords($batch);
+
+            return $this->linkBatchRecords($batch);
+        });
+    }
+
+    private function linkBatchRecords(ImportBatchContract $batch): bool
     {
         Event::dispatch('data_transfer.imports.batch.linking.before', $batch);
 

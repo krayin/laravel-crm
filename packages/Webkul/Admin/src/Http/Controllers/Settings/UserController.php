@@ -102,7 +102,9 @@ class UserController extends Controller
          * Reject any data scope broader than the acting user's own on the new account — the advisory
          * abuses `view_permission=global` alongside `role_id`, so both must be constrained on create.
          */
-        $this->preventUnauthorizedScopeAssignment(request('view_permission'));
+        $validated['view_permission'] ??= auth()->guard('user')->user()->view_permission === 'global' ? 'global' : 'individual';
+        $this->preventUnauthorizedScopeAssignment($validated['view_permission']);
+        $this->checkAssignableGroups($validated['groups'] ?? []);
 
         /**
          * Build the payload from the validated data only; never mass-assign the raw request.
@@ -219,6 +221,7 @@ class UserController extends Controller
         $this->preventUnauthorizedRoleAssignment($validated['role_id']);
 
         $this->preventUnauthorizedScopeAssignment($validated['view_permission'], $targetUser->view_permission);
+        $this->checkAssignableGroups($validated['groups'] ?? []);
 
         /**
          * Whitelist writable fields. A user editing their OWN account may only touch profile fields
@@ -283,6 +286,7 @@ class UserController extends Controller
     {
         $users = $this->userRepository
             ->pushCriteria(app(RequestCriteria::class))
+            ->scopeQuery(fn ($query) => bouncer()->scopeToAuthorizedUsers($query))
             ->all();
 
         return UserResource::collection($users);
@@ -527,6 +531,14 @@ class UserController extends Controller
     {
         if (! $this->canManageUser($targetUser)) {
             abort(401, trans('admin::app.errors.user-exceeds-own'));
+        }
+    }
+
+    private function checkAssignableGroups(array $groups): void
+    {
+        $actor = auth()->guard('user')->user();
+        if ($groups && $actor->view_permission !== 'global') {
+            abort_if(array_diff($groups, $actor->groups()->pluck('groups.id')->all()), 401);
         }
     }
 }

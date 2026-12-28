@@ -39,8 +39,7 @@ class Person extends AbstractReporting
      */
     public function getTotalPersons($startDate, $endDate): int
     {
-        return $this->personRepository
-            ->resetModel()
+        return bouncer()->scopeToAuthorizedUsers($this->personRepository->getModel()->newQuery())
             ->whereBetween('created_at', [$startDate, $endDate])
             ->count();
     }
@@ -54,8 +53,7 @@ class Person extends AbstractReporting
     {
         $tablePrefix = DB::getTablePrefix();
 
-        $items = $this->personRepository
-            ->resetModel()
+        $items = bouncer()->scopeToAuthorizedUsers($this->personRepository->getModel()->newQuery())
             ->leftJoin('leads', 'persons.id', '=', 'leads.person_id')
             ->select('*', 'persons.id as id')
             ->addSelect(DB::raw('SUM('.$tablePrefix.'leads.lead_value) as revenue'))

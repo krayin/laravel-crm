@@ -14,6 +14,7 @@ class Import extends Model implements ImportContract
      * @var array
      */
     protected $fillable = [
+        'actor_id',
         'state',
         'process_in_queue',
         'type',

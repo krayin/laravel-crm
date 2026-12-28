@@ -87,6 +87,12 @@ class QuoteRepository extends Repository
      */
     public function update(array $data, $id, $attributes = [])
     {
+        $existingIds = array_filter(array_keys($data['items'] ?? []), fn ($key) => ! Str::startsWith($key, 'item_'));
+        if ($existingIds) {
+            $parent = $this->findOrFail($id);
+            abort_unless($parent->items()->whereKey($existingIds)->count() === count($existingIds), 404);
+        }
+
         $quote = $this->find($id);
 
         $originalLeadId = $quote->lead_id;
@@ -122,7 +128,7 @@ class QuoteRepository extends Repository
 
         if (isset($data['items'])) {
             foreach ($data['items'] as $itemId => $itemData) {
-                if (Str::contains($itemId, 'item_')) {
+                if (Str::startsWith($itemId, 'item_')) {
                     $this->quoteItemRepository->create(array_merge($itemData, [
                         'quote_id' => $id,
                     ]));
@@ -146,7 +152,7 @@ class QuoteRepository extends Repository
                         $previousItemIds->forget($index);
                     }
 
-                    $this->quoteItemRepository->update($itemData, $itemId);
+                    $this->quoteItemRepository->update(array_merge($itemData, ['quote_id' => $id]), $itemId);
                 }
             }
         }

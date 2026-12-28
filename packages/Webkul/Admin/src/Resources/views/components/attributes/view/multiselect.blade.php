@@ -8,7 +8,7 @@
 
 <x-admin::form.control-group.controls.inline.multiselect
     ::name="'{{ $attribute->code }}'"
-    ::value="'{{ $selectedOption }}'"
+    :value="$selectedOption ?? ''"
     :data="$options"
     rules="required"
     position="left"

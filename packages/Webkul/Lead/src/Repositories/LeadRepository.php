@@ -150,6 +150,12 @@ class LeadRepository extends Repository
      */
     public function update(array $data, $id, $attributes = [])
     {
+        $existingIds = array_filter(array_keys($data['products'] ?? []), fn ($key) => ! Str::startsWith($key, 'product_'));
+        if ($existingIds) {
+            $parent = $this->findOrFail($id);
+            abort_unless($parent->products()->whereKey($existingIds)->count() === count($existingIds), 404);
+        }
+
         $data = $this->resolvePerson($data);
 
         if (isset($data['lead_pipeline_stage_id'])) {
@@ -205,7 +211,7 @@ class LeadRepository extends Repository
 
         if (isset($data['products'])) {
             foreach ($data['products'] as $productId => $productInputs) {
-                if (Str::contains($productId, 'product_')) {
+                if (Str::startsWith($productId, 'product_')) {
                     $this->productRepository->create(array_merge([
                         'lead_id' => $lead->id,
                     ], $productInputs));
@@ -214,7 +220,7 @@ class LeadRepository extends Repository
                         $previousProductIds->forget($index);
                     }
 
-                    $this->productRepository->update($productInputs, $productId);
+                    $this->productRepository->update(array_merge($productInputs, ['lead_id' => $id]), $productId);
                 }
             }
         }

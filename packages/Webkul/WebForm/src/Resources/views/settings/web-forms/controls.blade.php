@@ -188,7 +188,7 @@
                     :placeholder="$attribute->placeholder"
                 >
                     @foreach ($options as $option)
-                        <option value="{{ $option->id }}">{{ $option->name }}</option>
+                        <option v-pre value="{{ $option->id }}">{{ $option->name }}</option>
                     @endforeach
                 </x-web_form::form.control-group.control>
 
@@ -212,7 +212,7 @@
                     :placeholder="$attribute->placeholder"
                 >
                     @foreach ($options as $option)
-                        <option value="{{ $option->id }}">{{ $option->name }}</option>
+                        <option v-pre value="{{ $option->id }}">{{ $option->name }}</option>
                     @endforeach
                 </x-web_form::form.control-group.control>
 
@@ -237,7 +237,7 @@
                             />
 
                             <label class="checkbox-view" style="display: inline;"></label>
-                            {{ $option->name }}
+                            <span v-pre>{{ $option->name }}</span>
                         </span>
                     @endforeach
                 </div>

@@ -10,7 +10,7 @@
 
         <p style="text-align: center;padding: 20px 0;">
             <a 
-                href="{{ route('admin.reset_password.create', $token) }}"
+                href="{{ rtrim(config('app.url'), '/').route('admin.reset_password.create', $token, false) }}"
                 style="padding: 10px 20px;background: #0D8DD5;color: #ffffff;text-transform: uppercase;text-decoration: none; font-size: 16px"
             >
                 @lang('admin::app.emails.common.user.forget-password.reset-password')

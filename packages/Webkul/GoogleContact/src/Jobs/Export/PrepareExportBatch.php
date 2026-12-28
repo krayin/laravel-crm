@@ -8,7 +8,6 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Bus;
-use Webkul\Contact\Repositories\PersonRepository;
 use Webkul\GoogleContact\Models\ContactExportBatch;
 use Webkul\GoogleContact\Models\ContactExportBatchItem;
 use Webkul\GoogleContact\Repositories\ContactExportBatchItemRepository;
@@ -30,7 +29,6 @@ class PrepareExportBatch implements ShouldQueue
         ContactExportBatchItemRepository $batchItemRepository,
         GoogleContactAccountRepository $googleContactAccountRepository,
         GoogleContactsService $googleContactsService,
-        PersonRepository $personRepository,
     ): void {
         $batch = $batchRepository->find($this->batchId);
 
@@ -52,7 +50,7 @@ class PrepareExportBatch implements ShouldQueue
 
         $existingEmails = $googleContactsService->listExistingEmails($account);
 
-        $persons = $personRepository->findWhereIn('id', $this->personIds);
+        $persons = $batch->visiblePersons($this->personIds);
 
         $now = now();
         $rows = [];

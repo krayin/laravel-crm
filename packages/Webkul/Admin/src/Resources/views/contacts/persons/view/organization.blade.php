@@ -25,7 +25,7 @@
                 {!! view_render_event('admin.contacts.persons.view.organization.name.before', ['person' => $person]) !!}
 
                 <span class="font-semibold text-brandColor">
-                    {{ $person->organization->name }}
+                    <span v-pre>{{ $person->organization->name }}</span>
                 </span>
 
                 {!! view_render_event('admin.contacts.persons.view.organization.name.after', ['person' => $person]) !!}

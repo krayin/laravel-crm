@@ -58,7 +58,7 @@ class SendgridEmailProcessor implements InboundEmailProcessor
             'name' => $this->emailParser->parseSenderName(),
             'source' => 'email',
             'user_type' => 'person',
-            'message_id' => $messageID ?? time().'@'.config('mail.domain'),
+            'message_id' => $messageID ?? bin2hex(random_bytes(16)).'@'.config('mail.domain'),
             'reference_ids' => htmlspecialchars_decode($this->emailParser->getHeader('references')),
             'in_reply_to' => htmlspecialchars_decode($this->emailParser->getHeader('in-reply-to')),
         ];
@@ -73,7 +73,7 @@ class SendgridEmailProcessor implements InboundEmailProcessor
             $email = $this->emailRepository->findOneWhere(['message_id' => $headers['in_reply_to']]);
 
             if (! $email) {
-                $email = $this->emailRepository->findOneWhere([['reference_ids', 'like',  '%'.$headers['in_reply_to'].'%']]);
+                $email = $this->emailRepository->getModel()->newQuery()->whereJsonContains('reference_ids', $headers['in_reply_to'])->first();
             }
         }
 
@@ -81,10 +81,14 @@ class SendgridEmailProcessor implements InboundEmailProcessor
             $referenceIds = explode(' ', $headers['reference_ids']);
 
             foreach ($referenceIds as $referenceId) {
-                if ($email = $this->emailRepository->findOneWhere([['reference_ids', 'like', '%'.$referenceId.'%']])) {
+                if ($email = $this->emailRepository->getModel()->newQuery()->whereJsonContains('reference_ids', $referenceId)->first()) {
                     break;
                 }
             }
+        }
+
+        if (isset($email) && ! $this->emailRepository->hasThreadParticipant($email, $headers['from'])) {
+            $email = null;
         }
 
         if (! $reply = $this->emailParser->getMessageBody('text')) {
@@ -100,7 +104,7 @@ class SendgridEmailProcessor implements InboundEmailProcessor
                  * made the record's safety depend on which branch happened to handle it.
                  */
                 'reply' => $this->htmlFilter->process($reply, ''),
-                'unique_id' => time().'@'.config('mail.domain'),
+                'unique_id' => bin2hex(random_bytes(16)).'@'.config('mail.domain'),
                 'reference_ids' => [$headers['message_id']],
                 'user_type' => 'person',
             ]));

@@ -5,6 +5,7 @@ namespace Webkul\GoogleContact\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Webkul\Contact\Models\PersonProxy;
 use Webkul\GoogleContact\Contracts\ContactExportBatch as ContactExportBatchContract;
 use Webkul\User\Models\UserProxy;
 
@@ -87,5 +88,20 @@ class ContactExportBatch extends Model implements ContactExportBatchContract
     public function isFinished(): bool
     {
         return in_array($this->state, self::TERMINAL_STATES);
+    }
+
+    public function visiblePersons(array $ids)
+    {
+        $user = $this->user;
+        $query = PersonProxy::query()->whereKey($ids);
+        if (! $user || ! $user->status || ! ($user->role->permission_type === 'all' || $user->hasPermission('contacts.persons.export_google'))) {
+            return collect();
+        }
+
+        if (($owners = $user->authorizedOwnerIds()) !== null) {
+            $query->whereIn('user_id', $owners);
+        }
+
+        return $query->get();
     }
 }

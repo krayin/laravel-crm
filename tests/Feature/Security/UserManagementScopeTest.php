@@ -135,3 +135,19 @@ it('still lets an administrator manage any user', function () {
 
     expect(Hash::check('taken-over-123', $victim->fresh()->password))->toBeTrue();
 });
+
+it('scopes user search results to the requesting manager', function () {
+    $other = scopedUser($this->role, 'individual');
+
+    $this->actingAs($this->editor, 'user')->getJson(route('admin.settings.users.search'))
+        ->assertOk()->assertSee($this->editor->email)->assertDontSee($other->email);
+});
+
+it('defaults omitted scope to individual on delegated user creation', function () {
+    $email = uniqid('new-user').'@example.invalid';
+    $this->actingAs($this->editor, 'user')->postJson(route('admin.settings.users.store'), [
+        'name' => 'New user', 'email' => $email, 'role_id' => $this->role->id,
+        'password' => 'pass-for-test', 'confirm_password' => 'pass-for-test',
+    ])->assertSuccessful();
+    expect(User::where('email', $email)->value('view_permission'))->toBe('individual');
+});

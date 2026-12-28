@@ -137,3 +137,12 @@ it('counts top products only from leads the reader may see', function () {
 
     expect(dashboardStats($owner, 'top-selling-products'))->toContain($product->name);
 });
+
+it('counts only owned leads in the individual dashboard aggregate', function () {
+    $owner = dashboardScopeUser('individual');
+    dashboardClosedLead($owner, uniqid().'@example.invalid', 40);
+    dashboardClosedLead(dashboardScopeUser('individual'), uniqid().'@example.invalid', 80);
+    $this->actingAs($owner, 'user');
+    $report = app(Webkul\Admin\Helpers\Reporting\Lead::class);
+    expect($report->getTotalLeads(now()->subDay(), now()->addDay()))->toBe(1);
+});
