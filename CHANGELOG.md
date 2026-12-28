@@ -6,6 +6,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 * [security] Fixed Sercurity issue.
 
+* [fixed] Fixed creating a second person without an email and a contact number failing with `Duplicate entry '' for key persons_unique_id_unique`.
+
 * #2798[fixed] Fixed the dashboard open leads by stages chart including leads from other pipelines when a pipeline is selected.
 
 * #2771[fixed] Fixed the city missing from the billing and shipping addresses on quote PDFs.

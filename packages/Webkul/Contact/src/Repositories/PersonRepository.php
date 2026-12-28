@@ -184,6 +184,18 @@ class PersonRepository extends Repository
             }
         }
 
+        /**
+         * Only an email or a contact number identifies a person. Without either, the key would be
+         * empty or just the owner and organization, and the unique index would then refuse a
+         * second such person. NULL is not unique-checked, so these persons are not de-duplicated.
+         */
+        if (
+            empty($data['emails'][0]['value'])
+            && empty($data['contact_numbers'][0]['value'])
+        ) {
+            $data['unique_id'] = null;
+        }
+
         return $data;
     }
 }
