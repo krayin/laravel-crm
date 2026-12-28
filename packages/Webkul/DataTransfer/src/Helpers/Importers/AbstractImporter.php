@@ -19,6 +19,7 @@ use Webkul\DataTransfer\Jobs\Import\Indexing as IndexingJob;
 use Webkul\DataTransfer\Jobs\Import\LinkBatch as LinkBatchJob;
 use Webkul\DataTransfer\Jobs\Import\Linking as LinkingJob;
 use Webkul\DataTransfer\Repositories\ImportBatchRepository;
+use Webkul\User\Models\UserProxy;
 
 abstract class AbstractImporter
 {
@@ -549,5 +550,48 @@ abstract class AbstractImporter
         }
 
         return $this->indexingRequired;
+    }
+
+    /**
+     * Recheck ownership at write time, including requests resumed by a queue worker.
+     */
+    protected function authorizeBatchRecords(ImportBatchContract $batch): void
+    {
+        $actors = array_unique(array_filter([$batch->import->actor_id, auth()->guard('user')->id()]));
+        abort_if($actors === [], 401);
+        $rows = collect($batch->data);
+        $type = $batch->import->type;
+
+        foreach ($actors as $id) {
+            $actor = UserProxy::query()->findOrFail($id);
+            abort_if(! $actor->status, 401);
+            $owners = $actor->authorizedOwnerIds();
+            if ($owners === null) {
+                continue;
+            }
+
+            abort_if($rows->pluck('user_id')->filter()->diff($owners)->isNotEmpty(), 401);
+            $targets = \DB::table($type)->whereIn('id', $rows->pluck('id')->filter());
+            if ($type === 'leads') {
+                $targets->orWhereIn('title', $rows->pluck('title'));
+            } else {
+                foreach ($rows as $row) {
+                    foreach (json_decode($row['emails'] ?? '[]', true) ?? [] as $email) {
+                        $targets->orWhereJsonContains('emails', ['value' => $email['value']]);
+                    }
+                }
+            }
+
+            $owned = $targets->lockForUpdate()->pluck('user_id');
+            abort_if($owned->diff($owners)->isNotEmpty(), 401);
+
+            foreach (['person_id' => 'persons', 'organization_id' => 'organizations'] as $key => $table) {
+                $references = $rows->pluck($key)->filter()->unique();
+                if ($references->isNotEmpty()) {
+                    $visible = \DB::table($table)->whereIn('id', $references)->whereIn('user_id', $owners)->lockForUpdate()->pluck('id');
+                    abort_if($references->diff($visible)->isNotEmpty(), 401);
+                }
+            }
+        }
     }
 }

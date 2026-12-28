@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\Activity\Models\ActivityProxy;
 use Webkul\Activity\Traits\LogsActivity;
 use Webkul\Attribute\Traits\CustomAttribute;
+use Webkul\Contact\Models\Person;
 use Webkul\Contact\Models\PersonProxy;
 use Webkul\Email\Models\EmailProxy;
 use Webkul\Lead\Contracts\Lead as LeadContract;
@@ -71,10 +72,17 @@ class Lead extends Model implements LeadContract
 
     /**
      * Get the person that owns the lead.
+     *
+     * @return BelongsTo<Person, $this>
      */
     public function person(): BelongsTo
     {
-        return $this->belongsTo(PersonProxy::modelClass());
+        /** @var class-string<Person> $personClass */
+        $personClass = PersonProxy::modelClass();
+        $relation = $this->belongsTo($personClass);
+        $relation->getQuery()->visibleToCurrentUser();
+
+        return $relation;
     }
 
     /**

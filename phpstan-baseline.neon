@@ -25,12 +25,6 @@ parameters:
 			path: packages/Webkul/Activity/src/Models/Activity.php
 
 		-
-			message: '#^Access to an undefined property Webkul\\Activity\\Models\\File\:\:\$path\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/Webkul/Activity/src/Models/File.php
-
-		-
 			message: '#^Access to an undefined property Webkul\\Activity\\Models\\File\:\:\$url\.$#'
 			identifier: property.notFound
 			count: 1
@@ -95,18 +89,6 @@ parameters:
 			identifier: function.impossibleType
 			count: 1
 			path: packages/Webkul/Activity/src/Repositories/ActivityRepository.php
-
-		-
-			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/Webkul/Admin/src/Bouncer.php
-
-		-
-			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$view_permission\.$#'
-			identifier: property.notFound
-			count: 2
-			path: packages/Webkul/Admin/src/Bouncer.php
 
 		-
 			message: '#^Method Webkul\\Admin\\Bouncer\:\:hasPermission\(\) with return type void returns false but should not return anything\.$#'
@@ -673,12 +655,6 @@ parameters:
 			path: packages/Webkul/Admin/src/Http/Controllers/Settings/RoleController.php
 
 		-
-			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Controllers/Settings/RoleController.php
-
-		-
 			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$role_id\.$#'
 			identifier: property.notFound
 			count: 3
@@ -727,21 +703,9 @@ parameters:
 			path: packages/Webkul/Admin/src/Http/Controllers/Settings/UserController.php
 
 		-
-			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 5
-			path: packages/Webkul/Admin/src/Http/Controllers/Settings/UserController.php
-
-		-
 			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$role_id\.$#'
 			identifier: property.notFound
 			count: 1
-			path: packages/Webkul/Admin/src/Http/Controllers/Settings/UserController.php
-
-		-
-			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$view_permission\.$#'
-			identifier: property.notFound
-			count: 3
 			path: packages/Webkul/Admin/src/Http/Controllers/Settings/UserController.php
 
 		-
@@ -847,34 +811,10 @@ parameters:
 			path: packages/Webkul/Admin/src/Http/Controllers/User/ResetPasswordController.php
 
 		-
-			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Controllers/User/SessionController.php
-
-		-
 			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Support\\Collection\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: packages/Webkul/Admin/src/Http/Controllers/User/SessionController.php
-
-		-
-			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Middleware/Bouncer.php
-
-		-
-			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Middleware/Bouncer.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between mixed~''all'' and ''all'' will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: packages/Webkul/Admin/src/Http/Middleware/Bouncer.php
 
 		-
 			message: '#^Access to an undefined property Webkul\\Admin\\Http\\Middleware\\Locale\:\:\$app\.$#'
@@ -1927,12 +1867,6 @@ parameters:
 			path: packages/Webkul/Attribute/src/Repositories/AttributeRepository.php
 
 		-
-			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$view_permission\.$#'
-			identifier: property.notFound
-			count: 2
-			path: packages/Webkul/Attribute/src/Repositories/AttributeRepository.php
-
-		-
 			message: '#^Method Webkul\\Attribute\\Repositories\\AttributeRepository\:\:create\(\) should return Webkul\\Attribute\\Contracts\\Attribute but returns Illuminate\\Database\\Eloquent\\Model\.$#'
 			identifier: return.type
 			count: 1
@@ -2189,12 +2123,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: packages/Webkul/Contact/src/Repositories/PersonRepository.php
-
-		-
-			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 2
-			path: packages/Webkul/Core/src/Acl.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>permissions" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -2605,21 +2533,9 @@ parameters:
 			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Leads/Importer.php
 
 		-
-			message: '#^Access to an undefined property Webkul\\DataTransfer\\Contracts\\ImportBatch\:\:\$data\.$#'
-			identifier: property.notFound
-			count: 6
-			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Leads/Importer.php
-
-		-
 			message: '#^Access to an undefined property Webkul\\DataTransfer\\Contracts\\ImportBatch\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 2
-			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Leads/Importer.php
-
-		-
-			message: '#^Access to an undefined property Webkul\\DataTransfer\\Contracts\\ImportBatch\:\:\$import\.$#'
-			identifier: property.notFound
-			count: 1
 			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Leads/Importer.php
 
 		-
@@ -2665,19 +2581,7 @@ parameters:
 			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Persons/Importer.php
 
 		-
-			message: '#^Access to an undefined property Webkul\\DataTransfer\\Contracts\\ImportBatch\:\:\$data\.$#'
-			identifier: property.notFound
-			count: 4
-			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Persons/Importer.php
-
-		-
 			message: '#^Access to an undefined property Webkul\\DataTransfer\\Contracts\\ImportBatch\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Persons/Importer.php
-
-		-
-			message: '#^Access to an undefined property Webkul\\DataTransfer\\Contracts\\ImportBatch\:\:\$import\.$#'
 			identifier: property.notFound
 			count: 1
 			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Persons/Importer.php
@@ -2719,19 +2623,7 @@ parameters:
 			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Products/Importer.php
 
 		-
-			message: '#^Access to an undefined property Webkul\\DataTransfer\\Contracts\\ImportBatch\:\:\$data\.$#'
-			identifier: property.notFound
-			count: 4
-			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Products/Importer.php
-
-		-
 			message: '#^Access to an undefined property Webkul\\DataTransfer\\Contracts\\ImportBatch\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Products/Importer.php
-
-		-
-			message: '#^Access to an undefined property Webkul\\DataTransfer\\Contracts\\ImportBatch\:\:\$import\.$#'
 			identifier: property.notFound
 			count: 1
 			path: packages/Webkul/DataTransfer/src/Helpers/Importers/Products/Importer.php
@@ -3652,12 +3544,6 @@ parameters:
 			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$image\.$#'
 			identifier: property.notFound
 			count: 1
-			path: packages/Webkul/User/src/Models/User.php
-
-		-
-			message: '#^Access to an undefined property Webkul\\User\\Models\\User\:\:\$role\.$#'
-			identifier: property.notFound
-			count: 3
 			path: packages/Webkul/User/src/Models/User.php
 
 		-

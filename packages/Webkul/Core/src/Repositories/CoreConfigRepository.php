@@ -139,14 +139,7 @@ class CoreConfigRepository extends Repository
                         if (request()->hasFile($fieldNameWithKey)) {
                             $uploadedFile = request()->file($fieldNameWithKey);
 
-                            $val = $uploadedFile->store('configuration');
-
-                            /**
-                             * Nested configuration fields accept uploads on the same terms as the
-                             * flat ones below, so they need the same SVG sanitization; without it an
-                             * SVG carrying script was stored and later served untouched.
-                             */
-                            $this->sanitizeSVG($val, $uploadedFile);
+                            $val = $this->storeSanitizedUpload($uploadedFile, 'configuration');
                         } else {
                             $val = $this->sanitizeConfigValue($fieldNameWithKey, $val);
                         }
@@ -173,9 +166,7 @@ class CoreConfigRepository extends Repository
                     if (request()->hasFile($fieldName)) {
                         $file = request()->file($fieldName);
 
-                        $path = $file->store('configuration');
-
-                        $this->sanitizeSVG($path, $file);
+                        $path = $this->storeSanitizedUpload($file, 'configuration');
                     }
 
                     $preparedData[] = [

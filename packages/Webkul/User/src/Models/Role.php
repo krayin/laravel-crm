@@ -5,6 +5,10 @@ namespace Webkul\User\Models;
 use Illuminate\Database\Eloquent\Model;
 use Webkul\User\Contracts\Role as RoleContract;
 
+/**
+ * @property string $permission_type
+ * @property array|null $permissions
+ */
 class Role extends Model implements RoleContract
 {
     /**

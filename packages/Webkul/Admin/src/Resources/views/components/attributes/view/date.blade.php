@@ -10,7 +10,7 @@
 
 <x-admin::form.control-group.controls.inline.date
     ::name="'{{ $attribute->code }}'"
-    ::value="'{{ $value }}'"
+    :value="$value"
     rules="required"
     position="left"
     :label="$attribute->name"

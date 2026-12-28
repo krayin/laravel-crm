@@ -87,6 +87,7 @@ class ImportController extends Controller
          * `"0"` or `""`), so relying on the key's presence stored `process_in_queue = 1` for every
          * import — which then fails to run on the default `sync` queue (issue #2629).
          */
+        $data['actor_id'] = auth()->guard('user')->id();
         $data['process_in_queue'] = request()->boolean('process_in_queue');
 
         $import = $this->importRepository->create(
@@ -166,6 +167,7 @@ class ImportController extends Controller
             $data['file_path'] = $this->storeImportFile(request()->file('file'));
         }
 
+        $data['actor_id'] = auth()->guard('user')->id();
         $data['process_in_queue'] = request()->boolean('process_in_queue');
 
         $import = $this->importRepository->update($data, $import->id);
@@ -255,6 +257,14 @@ class ImportController extends Controller
     public function start(int $id): JsonResponse
     {
         $import = $this->importRepository->findOrFail($id);
+
+        if (! $import->actor_id) {
+            $import->newQuery()->whereKey($id)->whereNull('actor_id')->update(['actor_id' => auth()->guard('user')->id()]);
+            $import->refresh();
+        }
+
+        $actor = auth()->guard('user')->user();
+        abort_if($actor->view_permission !== 'global' && $actor->id != $import->actor_id, 401);
 
         if (! $import->processed_rows_count) {
             return new JsonResponse([

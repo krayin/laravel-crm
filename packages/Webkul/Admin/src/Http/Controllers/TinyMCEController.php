@@ -62,9 +62,7 @@ class TinyMCEController extends Controller
             return [];
         }
 
-        $path = $file->store($this->storagePath);
-
-        $this->sanitizeSVG($path, $file);
+        $path = $this->storeSanitizedUpload($file, $this->storagePath);
 
         return [
             'file' => $path,

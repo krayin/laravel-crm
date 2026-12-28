@@ -34,6 +34,7 @@
                         {!! view_render_event('admin.leads.view.person.name.before', ['lead' => $lead]) !!}
 
                         <a
+                            v-pre
                             href="{{ route('admin.contacts.persons.view', $lead->person->id) }}"
                             class="font-semibold text-brandColor"
                             target="_blank"
@@ -46,12 +47,12 @@
                         {!! view_render_event('admin.leads.view.person.job_title.before', ['lead' => $lead]) !!}
 
                         @if ($lead->person->job_title)
-                            <span class="dark:text-white">
+                            <span v-pre class="dark:text-white">
                                 @if ($lead->person->organization)
-                                    @lang('admin::app.leads.view.persons.job-title', [
+                                    {{ trans('admin::app.leads.view.persons.job-title', [
                                         'job_title' => $lead->person->job_title,
                                         'organization' => $lead->person->organization->name
-                                    ])
+                                    ]) }}
                                 @else
                                     {{ $lead->person->job_title }}
                                 @endif

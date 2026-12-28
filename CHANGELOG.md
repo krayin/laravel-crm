@@ -2,7 +2,9 @@
 
 This changelog consists of the bug & security fixes and new features being included in the releases listed below.
 
-## **v2.2.9 (Upcoming)**
+## **v2.2.9**
+
+* [security] Fixed Sercurity issue.
 
 * #2798[fixed] Fixed the dashboard open leads by stages chart including leads from other pipelines when a pipeline is selected.
 

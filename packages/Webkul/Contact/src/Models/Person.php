@@ -20,6 +20,15 @@ class Person extends Model implements PersonContract
 {
     use CustomAttribute, HasFactory, LogsActivity;
 
+    public function scopeVisibleToCurrentUser($query)
+    {
+        if (auth()->guard('user')->check()) {
+            bouncer()->scopeToAuthorizedUsers($query);
+        }
+
+        return $query;
+    }
+
     /**
      * Table name.
      *

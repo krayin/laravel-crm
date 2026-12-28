@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Repositories\AttributeValueRepository;
+use Webkul\Contact\Models\PersonProxy;
 use Webkul\Contact\Repositories\PersonRepository;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Lead\Contracts\Lead;
@@ -83,13 +84,13 @@ class LeadRepository extends Repository
                 'title',
                 'lead_value',
                 'persons.name as person_name',
-                'leads.person_id as person_id',
+                'persons.id as person_id',
                 'lead_pipelines.id as lead_pipeline_id',
                 'lead_pipeline_stages.name as status',
                 'lead_pipeline_stages.id as lead_pipeline_stage_id'
             )
                 ->addSelect(DB::raw('DATEDIFF('.DB::getTablePrefix().'leads.created_at + INTERVAL lead_pipelines.rotten_days DAY, now()) as rotten_days'))
-                ->leftJoin('persons', 'leads.person_id', '=', 'persons.id')
+                ->leftJoinSub(PersonProxy::query()->visibleToCurrentUser()->select('id', 'name'), 'persons', 'leads.person_id', '=', 'persons.id')
                 ->leftJoin('lead_pipelines', 'leads.lead_pipeline_id', '=', 'lead_pipelines.id')
                 ->leftJoin('lead_pipeline_stages', 'leads.lead_pipeline_stage_id', '=', 'lead_pipeline_stages.id')
                 ->where('title', 'like', "%$term%")
@@ -113,26 +114,7 @@ class LeadRepository extends Repository
      */
     public function create(array $data)
     {
-        /**
-         * If a person is provided, create or update the person and set the `person_id`.
-         */
-        if (isset($data['person'])) {
-            if (! empty($data['person']['id'])) {
-                $person = $this->personRepository->findOrFail($data['person']['id']);
-            } else {
-                /**
-                 * Assign the person to the lead owner (falling back to the current user) so that the
-                 * person is not created with a null `user_id`, which would otherwise hide it from the
-                 * person listing for users restricted to group/individual data scope.
-                 */
-                $person = $this->personRepository->create(array_merge($data['person'], [
-                    'entity_type' => 'persons',
-                    'user_id' => $data['user_id'] ?? auth()->guard('user')->id(),
-                ]));
-            }
-
-            $data['person_id'] = $person->id;
-        }
+        $data = $this->resolvePerson($data);
 
         if (empty($data['expected_close_date'])) {
             $data['expected_close_date'] = null;
@@ -168,28 +150,13 @@ class LeadRepository extends Repository
      */
     public function update(array $data, $id, $attributes = [])
     {
-        /**
-         * If a person is provided, create or update the person and set the `person_id`.
-         * Be cautious, as a lead can be updated without providing person data.
-         * For example, in the lead Kanban section, when switching stages, only the stage will be updated.
-         */
-        if (isset($data['person'])) {
-            if (! empty($data['person']['id'])) {
-                $person = $this->personRepository->findOrFail($data['person']['id']);
-            } else {
-                /**
-                 * Assign the person to the lead owner (falling back to the current user) so that the
-                 * person is not created with a null `user_id`, which would otherwise hide it from the
-                 * person listing for users restricted to group/individual data scope.
-                 */
-                $person = $this->personRepository->create(array_merge($data['person'], [
-                    'entity_type' => 'persons',
-                    'user_id' => $data['user_id'] ?? auth()->guard('user')->id(),
-                ]));
-            }
-
-            $data['person_id'] = $person->id;
+        $existingIds = array_filter(array_keys($data['products'] ?? []), fn ($key) => ! Str::startsWith($key, 'product_'));
+        if ($existingIds) {
+            $parent = $this->findOrFail($id);
+            abort_unless($parent->products()->whereKey($existingIds)->count() === count($existingIds), 404);
         }
+
+        $data = $this->resolvePerson($data);
 
         if (isset($data['lead_pipeline_stage_id'])) {
             $stage = $this->stageRepository->find($data['lead_pipeline_stage_id']);
@@ -244,7 +211,7 @@ class LeadRepository extends Repository
 
         if (isset($data['products'])) {
             foreach ($data['products'] as $productId => $productInputs) {
-                if (Str::contains($productId, 'product_')) {
+                if (Str::startsWith($productId, 'product_')) {
                     $this->productRepository->create(array_merge([
                         'lead_id' => $lead->id,
                     ], $productInputs));
@@ -253,7 +220,7 @@ class LeadRepository extends Repository
                         $previousProductIds->forget($index);
                     }
 
-                    $this->productRepository->update($productInputs, $productId);
+                    $this->productRepository->update(array_merge($productInputs, ['lead_id' => $id]), $productId);
                 }
             }
         }
@@ -263,5 +230,33 @@ class LeadRepository extends Repository
         }
 
         return $lead;
+    }
+
+    /**
+     * @param  array{person?: array{id?: int|string|null, ...}|null, person_id?: int|string|null, ...}  $data
+     */
+    private function resolvePerson(array $data): array
+    {
+        if (isset($data['person'])) {
+            if (! empty($data['person']['id'])) {
+                $person = PersonProxy::query()->visibleToCurrentUser()->findOrFail($data['person']['id']);
+            } else {
+                /**
+                 * Assign the person to the lead owner (falling back to the current user) so that the
+                 * person is not created with a null `user_id`, which would otherwise hide it from the
+                 * person listing for users restricted to group/individual data scope.
+                 */
+                $person = $this->personRepository->create(array_merge($data['person'], [
+                    'entity_type' => 'persons',
+                    'user_id' => $data['user_id'] ?? auth()->guard('user')->id(),
+                ]));
+            }
+
+            $data['person_id'] = $person->id;
+        } elseif (isset($data['person_id'])) {
+            PersonProxy::query()->visibleToCurrentUser()->findOrFail($data['person_id']);
+        }
+
+        return $data;
     }
 }

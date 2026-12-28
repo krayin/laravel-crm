@@ -6,6 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\DataTransfer\Contracts\Import as ImportContract;
 
+/**
+ * @property int|null $actor_id
+ * @property string $type
+ * @property string $action
+ */
 class Import extends Model implements ImportContract
 {
     /**
@@ -14,6 +19,7 @@ class Import extends Model implements ImportContract
      * @var array
      */
     protected $fillable = [
+        'actor_id',
         'state',
         'process_in_queue',
         'type',

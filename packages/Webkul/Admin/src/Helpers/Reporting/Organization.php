@@ -39,8 +39,7 @@ class Organization extends AbstractReporting
      */
     public function getTotalOrganizations($startDate, $endDate): int
     {
-        return $this->organizationRepository
-            ->resetModel()
+        return bouncer()->scopeToAuthorizedUsers($this->organizationRepository->getModel()->newQuery())
             ->whereBetween('created_at', [$startDate, $endDate])
             ->count();
     }
@@ -54,10 +53,12 @@ class Organization extends AbstractReporting
     {
         $tablePrefix = DB::getTablePrefix();
 
-        $items = $this->organizationRepository
-            ->resetModel()
+        $items = bouncer()->scopeToAuthorizedUsers($this->organizationRepository->getModel()->newQuery())
             ->leftJoin('persons', 'organizations.id', '=', 'persons.organization_id')
             ->leftJoin('leads', 'persons.id', '=', 'leads.person_id')
+            ->when(($owners = bouncer()->getAuthorizedUserIds()) !== null, function ($query) use ($owners) {
+                $query->whereIn('persons.user_id', $owners)->whereIn('leads.user_id', $owners);
+            })
             ->select('*', 'persons.id as id')
             ->addSelect(DB::raw('SUM('.$tablePrefix.'leads.lead_value) as revenue'))
             ->whereBetween('leads.closed_at', [$this->startDate, $this->endDate])

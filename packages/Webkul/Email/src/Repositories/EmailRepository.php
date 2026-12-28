@@ -51,6 +51,14 @@ class EmailRepository extends Repository
         return $email;
     }
 
+    public function hasThreadParticipant($email, array $senders): bool
+    {
+        $addresses = collect([$email->from, $email->reply_to, $email->cc, $email->bcc])
+            ->flatten()->filter(fn ($address) => is_string($address))->map(fn ($address) => strtolower($address));
+
+        return $addresses->intersect(array_map('strtolower', $senders))->isNotEmpty();
+    }
+
     /**
      * Create.
      *
@@ -58,7 +66,7 @@ class EmailRepository extends Repository
      */
     public function create(array $data)
     {
-        $uniqueId = time().'@'.config('mail.domain');
+        $uniqueId = bin2hex(random_bytes(16)).'@'.config('mail.domain');
 
         $referenceIds = [];
 

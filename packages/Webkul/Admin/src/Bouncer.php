@@ -5,7 +5,6 @@ namespace Webkul\Admin;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
 use Webkul\User\Contracts\User as UserContract;
-use Webkul\User\Repositories\UserRepository;
 
 class Bouncer
 {
@@ -48,20 +47,7 @@ class Bouncer
      */
     public function getAuthorizedUserIds()
     {
-        $user = auth()->guard('user')->user();
-
-        if ($user->view_permission == 'global') {
-            return null;
-        }
-
-        if ($user->view_permission == 'group') {
-            return array_values(array_unique(array_merge(
-                [$user->id],
-                app(UserRepository::class)->getCurrentUserGroupsUserIds()
-            )));
-        } else {
-            return [$user->id];
-        }
+        return auth()->guard('user')->user()->authorizedOwnerIds();
     }
 
     /**

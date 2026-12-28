@@ -36,11 +36,11 @@
                 <div class="mb-4 flex flex-col gap-0.5">
                     {!! view_render_event('admin.contact.persons.view.title.before', ['person' => $person]) !!}
 
-                    <h3 class="text-lg font-bold dark:text-white">
+                    <h3 v-pre class="text-lg font-bold dark:text-white">
                         {{ $person->name }}
                     </h3>
 
-                    <p class="dark:text-white">
+                    <p v-pre class="dark:text-white">
                         {{ $person->job_title }}
                     </p>
 

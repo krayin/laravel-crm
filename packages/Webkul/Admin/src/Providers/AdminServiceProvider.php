@@ -5,10 +5,12 @@ namespace Webkul\Admin\Providers;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\AliasLoader;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Prettus\Repository\Criteria\RequestCriteria;
 use Webkul\Admin\Bouncer;
 use Webkul\Admin\Exceptions\Handler;
 use Webkul\Admin\Http\Middleware\Bouncer as BouncerMiddleware;
@@ -75,6 +77,12 @@ class AdminServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        $this->app->bind(RequestCriteria::class, function () {
+            $search = new Request(request()->only(['search', 'searchFields', 'searchJoin']));
+
+            return new RequestCriteria($search);
+        });
+
         $this->registerFacades();
 
         $this->registerConfig();

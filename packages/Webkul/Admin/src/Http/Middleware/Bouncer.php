@@ -116,12 +116,7 @@ class Bouncer
             return;
         }
 
-        /**
-         * Fail closed: authorize against the nearest mapped ancestor feature, otherwise deny.
-         */
-        if (! $this->isAuthorizedByFeature($routeName, $roles)) {
-            abort(401, 'This action is unauthorized.');
-        }
+        abort(401, 'This action is unauthorized.');
     }
 
     /**
@@ -153,41 +148,12 @@ class Bouncer
             'admin.datagrid.saved_filters.store',
             'admin.datagrid.saved_filters.update',
             'admin.datagrid.saved_filters.destroy',
+            'admin.settings.attributes.download',
             'admin.tinymce.upload',
             'admin.settings.web_forms.form_js',
             'admin.settings.web_forms.form_store',
             'admin.settings.web_forms.preview',
             'admin.mail.inbound_parse',
         ], true);
-    }
-
-    /**
-     * Authorize an unmapped route against the permission of its nearest mapped ancestor feature.
-     * Walks up the dotted route name until a mapped feature is found, then requires the user to hold
-     * at least one permission within that feature.
-     */
-    protected function isAuthorizedByFeature(string $routeName, $roles): bool
-    {
-        $segments = explode('.', $routeName);
-
-        while (count($segments) > 2) {
-            array_pop($segments);
-
-            $prefix = implode('.', $segments).'.';
-
-            $featureKeys = collect($roles)
-                ->filter(fn ($key, $route) => str_starts_with($route, $prefix))
-                ->values();
-
-            if ($featureKeys->isEmpty()) {
-                continue;
-            }
-
-            $user = auth()->guard('user')->user();
-
-            return $featureKeys->contains(fn ($key) => $user->hasPermission($key));
-        }
-
-        return false;
     }
 }

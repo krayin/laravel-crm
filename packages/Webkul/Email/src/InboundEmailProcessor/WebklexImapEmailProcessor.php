@@ -91,7 +91,7 @@ class WebklexImapEmailProcessor implements InboundEmailProcessor
             $email = $this->emailRepository->findOneWhere(['message_id' => $inReplyTo]);
 
             if (! $email) {
-                $email = $this->emailRepository->findOneWhere([['reference_ids', 'like',  '%'.$inReplyTo.'%']]);
+                $email = $this->emailRepository->getModel()->newQuery()->whereJsonContains('reference_ids', $inReplyTo)->first();
             }
         }
 
@@ -101,7 +101,7 @@ class WebklexImapEmailProcessor implements InboundEmailProcessor
             array_push($references, ...$attributes['references']->all());
 
             foreach ($references as $reference) {
-                if ($email = $this->emailRepository->findOneWhere([['reference_ids', 'like', '%'.$reference.'%']])) {
+                if ($email = $this->emailRepository->getModel()->newQuery()->whereJsonContains('reference_ids', $reference)->first()) {
                     break;
                 }
             }
@@ -122,6 +122,10 @@ class WebklexImapEmailProcessor implements InboundEmailProcessor
             default => '',
         };
 
+        if (isset($email) && ! $this->emailRepository->hasThreadParticipant($email, $this->getEmailsByAttributeCode($attributes, 'from'))) {
+            $email = null;
+        }
+
         $parentEmail = null;
 
         if ($email) {
@@ -129,7 +133,7 @@ class WebklexImapEmailProcessor implements InboundEmailProcessor
 
             $parentEmail = $this->emailRepository->update([
                 'folders' => array_unique(array_merge($email->folders, [$folderName])),
-                'reference_ids' => array_merge($email->reference_ids ?? [], [$references]),
+                'reference_ids' => array_merge($email->reference_ids ?? [], [$messageId]),
             ], $email->id);
         }
 
@@ -154,7 +158,7 @@ class WebklexImapEmailProcessor implements InboundEmailProcessor
             'user_type' => 'person',
             'unique_id' => $messageId,
             'message_id' => $messageId,
-            'reference_ids' => $references,
+            'reference_ids' => [$messageId],
             'created_at' => $this->convertToDesiredTimezone($message->date->toDate()),
             'parent_id' => $parentEmail?->id,
         ]);
