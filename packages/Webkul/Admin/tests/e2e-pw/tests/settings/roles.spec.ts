@@ -1,6 +1,20 @@
 import { expect, test } from "../../fixtures/AdminFixtures";
 import { buildRoleData, RolesPage } from "../../pages/settings/RolesPage";
-import { ACL } from "../../utils/acl";
+import { ACL, ADMIN_EMAIL, findRecordId } from "../../utils/acl";
+import type { Page } from "@playwright/test";
+
+async function assignedRoleName(page: Page): Promise<string> {
+    const session = { page, context: page.context(), email: ADMIN_EMAIL };
+    const id = await findRecordId(session, "admin/settings/users", "email", ADMIN_EMAIL);
+    expect(id).not.toBeNull();
+
+    const response = await page.request.get(`admin/settings/users/edit/${id}`);
+    expect(response.ok()).toBeTruthy();
+    const { data } = await response.json();
+    expect(data.role.name).toBeTruthy();
+
+    return data.role.name;
+}
 
 /**
  * Role management CRUD, plus the access-control tree behaviour the ACL suites depend on.
@@ -86,19 +100,15 @@ test.describe.serial("role management", () => {
     test("refuses to delete a role that is assigned to a user", async ({ adminPage }) => {
         const rolesPage = new RolesPage(adminPage);
 
-        /**
-         * The seeded Administrator role is assigned to the signed-in account, so it is covered by
-         * both the "in use" guard and the "your own role" guard.
-         */
-        await rolesPage.deleteRole("Administrator");
+        await rolesPage.deleteRole(await assignedRoleName(adminPage));
 
-        await expect(rolesPage.deleteSuccessMessage).toHaveCount(0);
+        await expect(rolesPage.beingUsedError.first()).toBeVisible();
     });
 
     test("refuses to edit the role assigned to the current account", async ({ adminPage }) => {
         const rolesPage = new RolesPage(adminPage);
 
-        await rolesPage.openRoleForEdit("Administrator");
+        await rolesPage.openRoleForEdit(await assignedRoleName(adminPage));
 
         /**
          * The guard redirects back to the listing with a flash rather than opening the form, so a

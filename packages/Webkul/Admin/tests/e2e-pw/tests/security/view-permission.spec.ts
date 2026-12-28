@@ -201,22 +201,7 @@ test.describe.serial("view permission data scoping", () => {
         await aclPage.expectRecordListed("admin/contacts/persons", personOfIndividual);
     });
 
-    /**
-     * KNOWN DEFECT — marked fixme so it is recorded without failing the suite.
-     *
-     * `PersonController::store()` assigns `user_id` from the acting user only when the request
-     * carries `quick_add`. A person created through the standard create form without picking a
-     * Sales Owner is therefore saved with `user_id = null` and disappears from its own creator's
-     * listing the moment that creator is scoped to `group` or `individual`.
-     *
-     * `LeadRepository::create()` already guards exactly this case for the person it creates, with a
-     * comment naming the same failure mode, so the standard form path is missing a guard its
-     * sibling paths have.
-     *
-     * Verified on branch 2.2: five persons created this way all persisted with `user_id = NULL`,
-     * and the individual-scope creator's listing reported "0 - 0 of 0".
-     */
-    test.fixme("a person created through the standard form is owned by its creator", async () => {
+    test("a person created through the standard form is owned by its creator", async () => {
         const aclPage = new AclPage(individualSession!.page);
 
         const orphanCandidate = `Standard Form Person ${suffix}`;
