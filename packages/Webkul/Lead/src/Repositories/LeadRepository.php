@@ -212,9 +212,9 @@ class LeadRepository extends Repository
         if (isset($data['products'])) {
             foreach ($data['products'] as $productId => $productInputs) {
                 if (Str::startsWith($productId, 'product_')) {
-                    $this->productRepository->create(array_merge([
+                    $this->productRepository->create(array_merge($productInputs, [
                         'lead_id' => $lead->id,
-                    ], $productInputs));
+                    ]));
                 } else {
                     if (is_numeric($index = $previousProductIds->search($productId))) {
                         $previousProductIds->forget($index);

@@ -41,3 +41,5 @@ node_modules/
 .codex
 .ai
 .agents
+skills-lock.json
+/.github/skills/

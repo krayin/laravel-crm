@@ -444,12 +444,8 @@
                             draggable="false"
                             @dragstart.prevent
                             v-tooltip="{
-                                content: `
-                                    <div class='mb-1 font-semibold text-white'>${event.title}</div>
-                                    <div class='mb-1 text-xs text-gray-300'>${formatTime(event.start)} - ${formatTime(event.end)}</div>
-                                    ${event.description ? `<div class='text-xs text-gray-200'>${event.description}</div>` : ''
-                                }`,
-                                html: true,
+                                content: [event.title, `${formatTime(event.start)} - ${formatTime(event.end)}`, event.description].filter(Boolean).join(' · '),
+                                html: false,
                                 placement: 'top',
                                 trigger: 'hover',
                                 delay: { show: 200, hide: 100 }

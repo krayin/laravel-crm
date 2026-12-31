@@ -2,6 +2,10 @@
 
 This changelog consists of the bug & security fixes and new features being included in the releases listed below.
 
+## **v2.2.10** (next version)
+
+* [security] Sercurity Improvement.
+
 ## **v2.2.9**
 
 * [security] Fixed Sercurity issue.

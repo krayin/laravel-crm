@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\DataGrid\Enums\ColumnTypeEnum;
 use Webkul\DataGrid\Exports\DataGridExport;
@@ -278,7 +279,13 @@ abstract class DataGrid
 
         $this->setExportable(true);
 
-        $this->exportFile = Excel::download(new DataGridExport($this), Str::random(36).'.'.$format);
+        $previousBinder = Cell::getValueBinder();
+
+        try {
+            $this->exportFile = Excel::download(new DataGridExport($this, $format), Str::random(36).'.'.$format);
+        } finally {
+            Cell::setValueBinder($previousBinder);
+        }
 
         $this->dispatchEvent('export_file.set.after', $this);
     }

@@ -4,18 +4,35 @@ namespace Webkul\DataGrid\Exports;
 
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\DefaultValueBinder;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use Webkul\DataGrid\DataGrid;
 
-class DataGridExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping
+class DataGridExport extends DefaultValueBinder implements FromQuery, ShouldAutoSize, WithCustomValueBinder, WithHeadings, WithMapping
 {
     /**
      * Create a new instance.
      *
      * @return void
      */
-    public function __construct(protected DataGrid $datagrid) {}
+    public function __construct(protected DataGrid $datagrid, protected string $format = 'csv') {}
+
+    public function bindValue(Cell $cell, $value): bool
+    {
+        if (is_string($value) && preg_match('/^(?:[\t\r\n]|[\x00-\x20]*[=+@-])/', $value)) {
+            // CSV has no cell types, so the text marker must survive serialization.
+            $text = strtolower($this->format) === 'csv' ? "'".$value : $value;
+            $cell->setValueExplicit($text, DataType::TYPE_STRING);
+
+            return true;
+        }
+
+        return parent::bindValue($cell, $value);
+    }
 
     /**
      * Query.
