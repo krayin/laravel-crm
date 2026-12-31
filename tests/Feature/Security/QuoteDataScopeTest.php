@@ -8,6 +8,7 @@ use Webkul\Contact\Models\Person;
 use Webkul\Email\Models\Email;
 use Webkul\Lead\Models\Lead;
 use Webkul\Lead\Models\Product as LeadProduct;
+use Webkul\Lead\Repositories\LeadRepository;
 use Webkul\Product\Models\Product;
 use Webkul\Quote\Models\Quote;
 use Webkul\Tag\Models\Tag;
@@ -632,4 +633,27 @@ it('does not embed a kept out-of-scope lead in the quote edit page', function ()
     expect($content)
         ->toContain($lead->title)
         ->not->toContain('Secret margin note');
+});
+
+it('assigns new product lines to the lead being edited', function () {
+    $owner = makeQuoteScopeUser('individual');
+    test()->actingAs($owner, 'user');
+    $lead = makeOwnedLeadWithProduct($owner);
+    $other = makeOwnedLeadWithProduct(getDefaultAdmin());
+    $line = $lead->products()->firstOrFail();
+    $originalIds = $other->products()->pluck('id')->all();
+
+    app(LeadRepository::class)->update([
+        'entity_type' => 'leads',
+        'products' => ['product_new' => [
+            'product_id' => $line->product_id,
+            'price' => 9,
+            'quantity' => 2,
+            'amount' => 18,
+            'lead_id' => $other->id,
+        ]],
+    ], $lead->id);
+
+    expect($lead->products()->where('amount', 18)->count())->toBe(1)
+        ->and($other->products()->pluck('id')->all())->toBe($originalIds);
 });

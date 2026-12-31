@@ -2,6 +2,7 @@
 
 namespace Webkul\DataTransfer\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\DataTransfer\Contracts\Import as ImportContract;
@@ -10,6 +11,12 @@ use Webkul\DataTransfer\Contracts\Import as ImportContract;
  * @property int|null $actor_id
  * @property string $type
  * @property string $action
+ * @property string $state
+ * @property int $processed_rows_count
+ * @property int|bool $process_in_queue
+ * @property string $file_path
+ * @property string|null $error_file_path
+ * @property-read Collection<int, ImportBatch> $batches
  */
 class Import extends Model implements ImportContract
 {
@@ -52,7 +59,7 @@ class Import extends Model implements ImportContract
     ];
 
     /**
-     * Get the options.
+     * Get the batches belonging to this import.
      */
     public function batches(): HasMany
     {

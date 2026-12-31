@@ -14,6 +14,7 @@ use Webkul\Admin\DataGrids\Settings\DataTransfer\ImportDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\DataTransfer\Helpers\Import;
+use Webkul\DataTransfer\Models\Import as ImportModel;
 use Webkul\DataTransfer\Repositories\ImportRepository;
 
 class ImportController extends Controller
@@ -111,7 +112,7 @@ class ImportController extends Controller
      */
     public function edit(int $id): View
     {
-        $import = $this->importRepository->findOrFail($id);
+        $import = $this->findAuthorizedImport($id);
 
         return view('admin::settings.data-transfer.imports.edit', compact('import'));
     }
@@ -123,7 +124,7 @@ class ImportController extends Controller
     {
         $importers = array_keys(config('importers'));
 
-        $import = $this->importRepository->findOrFail($id);
+        $import = $this->findAuthorizedImport($id);
 
         $this->validate(request(), [
             'type' => 'required|in:'.implode(',', $importers),
@@ -184,7 +185,7 @@ class ImportController extends Controller
      */
     public function destroy(int $id): JsonResponse
     {
-        $import = $this->importRepository->findOrFail($id);
+        $import = $this->findAuthorizedImport($id);
 
         try {
             Storage::disk(Import::STORAGE_DISK)->delete($import->file_path);
@@ -209,7 +210,7 @@ class ImportController extends Controller
      */
     public function import(int $id): View
     {
-        $import = $this->importRepository->findOrFail($id);
+        $import = $this->findAuthorizedImport($id);
 
         $isValid = $this->importHelper
             ->setImport($import)
@@ -239,7 +240,7 @@ class ImportController extends Controller
      */
     public function validateImport(int $id): JsonResponse
     {
-        $import = $this->importRepository->findOrFail($id);
+        $import = $this->findAuthorizedImport($id);
 
         $isValid = $this->importHelper
             ->setImport($import)
@@ -256,15 +257,12 @@ class ImportController extends Controller
      */
     public function start(int $id): JsonResponse
     {
-        $import = $this->importRepository->findOrFail($id);
+        $import = $this->findAuthorizedImport($id);
 
         if (! $import->actor_id) {
             $import->newQuery()->whereKey($id)->whereNull('actor_id')->update(['actor_id' => auth()->guard('user')->id()]);
             $import->refresh();
         }
-
-        $actor = auth()->guard('user')->user();
-        abort_if($actor->view_permission !== 'global' && $actor->id != $import->actor_id, 401);
 
         if (! $import->processed_rows_count) {
             return new JsonResponse([
@@ -337,7 +335,7 @@ class ImportController extends Controller
      */
     public function link(int $id): JsonResponse
     {
-        $import = $this->importRepository->findOrFail($id);
+        $import = $this->findAuthorizedImport($id);
 
         if (! $import->processed_rows_count) {
             return new JsonResponse([
@@ -398,7 +396,7 @@ class ImportController extends Controller
      */
     public function indexData(int $id): JsonResponse
     {
-        $import = $this->importRepository->findOrFail($id);
+        $import = $this->findAuthorizedImport($id);
 
         if (! $import->processed_rows_count) {
             return new JsonResponse([
@@ -458,7 +456,7 @@ class ImportController extends Controller
      */
     public function stats(int $id, string $state = Import::STATE_PROCESSED): JsonResponse
     {
-        $import = $this->importRepository->findOrFail($id);
+        $import = $this->findAuthorizedImport($id);
 
         $stats = $this->importHelper
             ->setImport($import)
@@ -524,7 +522,7 @@ class ImportController extends Controller
      */
     public function download(int $id): StreamedResponse
     {
-        $import = $this->importRepository->findOrFail($id);
+        $import = $this->findAuthorizedImport($id);
 
         return $this->downloadImportFile($import->file_path);
     }
@@ -534,7 +532,7 @@ class ImportController extends Controller
      */
     public function downloadErrorReport(int $id): StreamedResponse
     {
-        $import = $this->importRepository->findOrFail($id);
+        $import = $this->findAuthorizedImport($id);
 
         return $this->downloadImportFile($import->error_file_path);
     }
@@ -589,5 +587,15 @@ class ImportController extends Controller
         abort_if(empty($path) || ! $disk->exists($path), 404);
 
         return $disk->download($path);
+    }
+
+    protected function findAuthorizedImport(int $id): ImportModel
+    {
+        $import = $this->importRepository->findOrFail($id);
+        $actor = auth()->guard('user')->user();
+
+        abort_if($actor->view_permission !== 'global' && $actor->id != $import->actor_id, 401);
+
+        return $import;
     }
 }

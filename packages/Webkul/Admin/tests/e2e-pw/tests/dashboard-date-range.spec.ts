@@ -46,22 +46,16 @@ test.describe("dashboard date range filter", () => {
     });
 
     test("choosing a preset updates the range", async ({ adminPage }) => {
-        const before = await control(adminPage).textContent();
+        const monthEnd = await adminPage.evaluate(() => new Date(2026, 11, 31, 12).getTime());
+        await adminPage.clock.setFixedTime(monthEnd);
 
         await control(adminPage).click();
+        await preset(adminPage, "Yesterday").click();
+        await expect(control(adminPage)).toHaveText("Dec 30, 2026 – Dec 30, 2026");
 
+        await control(adminPage).click();
         await preset(adminPage, "This Month").click();
-
-        await expect
-            .poll(() => control(adminPage).textContent(), {
-                message: "the control should report the preset's range",
-            })
-            .not.toBe(before);
-
-        /**
-         * "This Month" runs from the first of the month to today, so the start must be a 1st.
-         */
-        await expect(control(adminPage)).toHaveText(/\w+ 1, \d{4}\s*–/);
+        await expect(control(adminPage)).toHaveText("Dec 1, 2026 – Dec 31, 2026");
     });
 
     test("the selected preset is marked in the list", async ({ adminPage }) => {

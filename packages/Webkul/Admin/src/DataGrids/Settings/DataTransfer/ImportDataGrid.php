@@ -13,7 +13,10 @@ class ImportDataGrid extends DataGrid
      */
     public function prepareQueryBuilder(): Builder
     {
+        $actor = auth()->guard('user')->user();
+
         return DB::table('imports')
+            ->when($actor->view_permission !== 'global', fn ($query) => $query->where('actor_id', $actor->id))
             ->select(
                 'id',
                 'state',

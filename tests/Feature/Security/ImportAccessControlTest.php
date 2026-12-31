@@ -4,6 +4,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Webkul\Admin\DataGrids\Settings\DataTransfer\ImportDataGrid;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Models\Import as ImportModel;
 use Webkul\User\Models\Role;
@@ -175,3 +176,30 @@ it('does not let an import be run with only the delete permission', function () 
         ->getJson(route('admin.settings.data_transfer.imports.start', existingImport()->id))
         ->assertStatus(401);
 });
+
+it('limits import downloads and changes to the initiating user for scoped roles', function (string $scope) {
+    $reader = importRoleUser(IMPORT_PERMISSIONS);
+    $reader->update(['view_permission' => $scope]);
+    $own = existingImport();
+    $own->update(['actor_id' => $reader->id]);
+    $foreign = existingImport();
+    $foreign->update(['actor_id' => getDefaultAdmin()->id]);
+    $legacy = existingImport();
+
+    test()->actingAs($reader, 'user');
+    $grid = app(ImportDataGrid::class);
+    expect($grid->prepareQueryBuilder()->whereIn('id', [$own->id, $foreign->id, $legacy->id])->pluck('id')->all())
+        ->toEqual([$own->id]);
+
+    $route = 'admin.settings.data_transfer.imports.';
+    test()->get(route($route.'download', $own->id))->assertOk();
+    test()->get(route($route.'download', $foreign->id))->assertUnauthorized();
+    test()->get(route($route.'download_error_report', $foreign->id))->assertUnauthorized();
+    test()->put(route($route.'update', $foreign->id), importFormPayload())->assertUnauthorized();
+    test()->deleteJson(route($route.'delete', $foreign->id))->assertUnauthorized();
+    test()->getJson(route($route.'start', $legacy->id))->assertUnauthorized();
+
+    expect($foreign->fresh()->actor_id)->toEqual(getDefaultAdmin()->id)
+        ->and($legacy->fresh()->actor_id)->toBeNull();
+    Storage::disk(Import::STORAGE_DISK)->assertExists($foreign->file_path);
+})->with(['individual', 'group']);

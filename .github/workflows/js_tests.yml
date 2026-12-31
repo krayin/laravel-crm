@@ -32,5 +32,12 @@ jobs:
       - name: Install npm dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Run property tests
+      - name: Install Admin dependencies for the Vue tooltip fixture
+        working-directory: packages/Webkul/Admin
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium for the tooltip test
+        run: npx --no-install playwright install --with-deps --only-shell chromium
+
+      - name: Run JavaScript tests
         run: npm run test:js
