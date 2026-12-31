@@ -10,6 +10,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 * [security] Fixed Sercurity issue.
 
+* #2841[feature] Added a read status filter to the inbox so users can select read or unread messages for bulk actions. Changing filters or searching clears the selection in all mail folders.
+
 * #2798[fixed] Fixed the dashboard open leads by stages chart including leads from other pipelines when a pipeline is selected.
 
 * #2771[fixed] Fixed the city missing from the billing and shipping addresses on quote PDFs.
