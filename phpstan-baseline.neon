@@ -2695,12 +2695,6 @@ parameters:
 			path: packages/Webkul/DataTransfer/src/Jobs/Import/LinkBatch.php
 
 		-
-			message: '#^Access to an undefined property Webkul\\DataTransfer\\Models\\Import\:\:\$file_path\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/Webkul/DataTransfer/src/Models/Import.php
-
-		-
 			message: '#^PHPDoc type array of property Webkul\\DataTransfer\\Models\\Import\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
 			identifier: property.phpDocType
 			count: 1

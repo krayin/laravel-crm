@@ -5,6 +5,11 @@ canonical_dir=".github/skills"
 
 echo "[skills] validating canonical directory"
 if [[ ! -d "$canonical_dir" ]]; then
+    if git check-ignore -q "$canonical_dir/" && [[ -z "$(git ls-files -- "$canonical_dir")" ]]; then
+        echo "[skills] skipped: $canonical_dir is ignored and contains no tracked files"
+        exit 0
+    fi
+
     echo "ERROR: $canonical_dir does not exist"
     exit 1
 fi

@@ -2,20 +2,20 @@
   "cookies": [
     {
       "name": "XSRF-TOKEN",
-      "value": "eyJpdiI6IndqZm1haHovc1ltYStjeVF3MTFRcUE9PSIsInZhbHVlIjoiYlNTRk5oVlBwcWQ2NGhEZ3k1QTlLRHdGMnFxTWljSGM0NXRZbFR0RDV4Sk54NjZzcE1QeFlBZFBYdkY5L0hMQW9wQmVyNGRYUEdmeFdOVVN3TGJ4MXpUZkpkV0JaRFd3dFFZNUZ3YTRzdGNneTE2R2lXUWk4TnlUK2Zadkd5ZTIiLCJtYWMiOiIxY2Y3YWNiYTdjYWZjZTczNmE4ZTEzN2NhY2IwYTNjZjZmODFkN2EyMWRjYjZjZTU2ZTYzNGRmNDQ4MjQ3YzNjIiwidGFnIjoiIn0%3D",
+      "value": "eyJpdiI6InVLNzZaOVhPNlRUbmgzazRWWnZxQnc9PSIsInZhbHVlIjoicmw0K3Y2bklsN3QrM0l0alhXb0dkZEhCaDN1d1RWMmY0eXJBM3FiV3FzVDNhQmtiVnYvc0ZJL3I1c1dodXhsNEE5UW1XQTBOUGNyeGx4RlF5eEM0SkpadWpueG5scHNxUHhTdHRNdlhEU3o3d2FXN3Q4V3hZUmJVK01xUkJ3R20iLCJtYWMiOiJjZTE3NjI1MTI1ZGNhZDFkZGNjNTc2ZTkyNzA0ZTQyMDA4YWNlZDQ1MGVmNDY1YjQzMzQxODE3ZjEzYmNkYWUzIiwidGFnIjoiIn0%3D",
       "domain": "192.168.15.214",
       "path": "/",
-      "expires": 1793863111.80595,
+      "expires": 1798722944.733842,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
     },
     {
       "name": "krayin_crm_session",
-      "value": "eyJpdiI6IlE4QWJ3R2ZJRktucis4ZUdPMW5aVkE9PSIsInZhbHVlIjoiZUxQenhrY0NoM0hTbElxVTdMay9HS0ZjZ0NoRGdsT2xNU2hXMHoxb3F4bjV0UTR1ZDk3V0FhZWxUUVBKUVpISWE4bWF2aFRObjgySEZnVkRmN0tETWxnVzZqcmtMVDEwQTdyYURkbG1jYjhwQXhMUklxRTVpUEZyYVk0QnlLckYiLCJtYWMiOiI3ZDk0ZTdlOTMyN2Y1M2IxYmNjM2M2OGMxMDhjN2NlYTBlZDQ5Y2UyYzQ0OTgxMWVhMGU0NjYxYzI3NzNhNDE0IiwidGFnIjoiIn0%3D",
+      "value": "eyJpdiI6IjZ3M1NhcktEQStpK1JDaERnSkw5dEE9PSIsInZhbHVlIjoicG5sbWl4UklsbEZrVGxDcTYvSjFRSU9scHp2KzFKU0hEMEtmcndCaHQzMmR0OW9ZNEtIWmoyenNMRUVJL013T0hWMnFlVktGN3VMVFd2SUhCU0FKTVhrcmxRY2Y2aUJhMHZhRnMyTTBNcUZPRzgySGs0bWN2alhoWmV4NmtBbUMiLCJtYWMiOiI2MDFjOTkzMGU3MTkwZWE4ZGM2NDViMTE5ZmM3ZjZjMDYyNjk0OTk4NGEyNTc3OWU0MDM3NjRkM2QzMTgzZGU1IiwidGFnIjoiIn0%3D",
       "domain": "192.168.15.214",
       "path": "/",
-      "expires": 1793863111.806107,
+      "expires": 1798722944.733943,
       "httpOnly": true,
       "secure": false,
       "sameSite": "Lax"
