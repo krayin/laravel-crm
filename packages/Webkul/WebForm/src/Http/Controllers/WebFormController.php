@@ -34,6 +34,18 @@ class WebFormController extends Controller
     ) {}
 
     /**
+     * The source given to leads from a form without a "Source" field. The installer seeds the
+     * source names in the installation locale, so "Web Form" only exists on English installs; the
+     * web form source is always seeded with id 3, which also covers a renamed source.
+     */
+    protected function webFormSource()
+    {
+        return $this->sourceRepository->findOneByField('name', 'Web Form')
+            ?? $this->sourceRepository->find(3)
+            ?? $this->sourceRepository->first();
+    }
+
+    /**
      * Remove the specified email template from storage.
      */
     public function formJS(string $formId): Response
@@ -205,13 +217,7 @@ class WebFormController extends Controller
             $data['lead_value'] = request('leads.lead_value') ?: 0;
 
             if (! request('leads.lead_source_id')) {
-                $source = $this->sourceRepository->findOneByField('name', 'Web Form');
-
-                if (! $source) {
-                    $source = $this->sourceRepository->first();
-                }
-
-                $data['lead_source_id'] = $source->id;
+                $data['lead_source_id'] = $this->webFormSource()->id;
             }
 
             $data['lead_type_id'] = request('leads.lead_type_id') ?: $this->typeRepository->first()->id;
