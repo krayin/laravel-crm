@@ -6,6 +6,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 * [security] Sercurity Improvement.
 
+* [fixed] Added the missing Turkish translations.
+
 ## **v2.2.9**
 
 * [security] Fixed Sercurity issue.
