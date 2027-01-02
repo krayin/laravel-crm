@@ -2,11 +2,11 @@
 
 return [
     'acl' => [
-        'title' => 'Google Contacts',
+        'title' => 'Google Kişileri',
     ],
 
     'menu' => [
-        'title' => 'Google Contacts',
+        'title' => 'Google Kişileri',
         'title-info' => 'Bir Google hesabı bağlayın ve CRM kişilerini Google Kişilerine aktarın',
     ],
 ];
